@@ -14,7 +14,7 @@ export default defineConfig({
   plugins: [react(), tailwindcss()],
   server: {
     proxy: {
-      '^/api/(?:(?:auth|admin)(?:/|$)|graduados/?(?:\\?|$))': {
+      '^/api/(?:(?:auth|admin|importaciones)(?:/|$)|graduados/?(?:\\?|$))': {
         target: origenAdmin,
         changeOrigin: true,
         ca: certificados,

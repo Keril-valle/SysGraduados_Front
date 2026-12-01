@@ -2,7 +2,10 @@ import { useCallback, useEffect, useState } from 'react'
 import EnlaceDorado from '../EnlaceDorado'
 import RegistroGraduados, { type CatalogosRegistro } from './RegistroGraduados'
 import PanelCatalogos from './PanelCatalogos'
+import PanelEtl from './PanelEtl'
 import { enviarAdmin, ErrorAdmin, solicitarAdmin, type SesionAdmin } from './apiAdmin'
+
+export type VistaAdmin = 'registro' | 'catalogos' | 'etl'
 
 type EstadoPanel =
   | { tipo: 'cargando' }
@@ -10,14 +13,34 @@ type EstadoPanel =
   | { tipo: 'sin-sesion'; mensaje: string }
   | { tipo: 'error'; mensaje: string }
 
+const vistas = {
+  registro: {
+    titulo: 'Registro de graduados',
+    descripcion: 'Creá un expediente o agregá titulaciones a una persona registrada.',
+    ruta: '/admin',
+  },
+  catalogos: {
+    titulo: 'Catálogos académicos',
+    descripcion: 'Gestioná las carreras, los grados y los códigos de oferta por sede.',
+    ruta: '/admin/catalogos',
+  },
+  etl: {
+    titulo: 'Importación de graduados',
+    descripcion: 'Cargá el histórico de titulaciones desde el Excel consolidado y revisá el resultado del lote.',
+    ruta: '/admin/etl',
+  },
+} satisfies Record<VistaAdmin, { titulo: string; descripcion: string; ruta: string }>
+
 const secciones = [
   { ruta: '/admin', nombre: 'Registro', icono: 'registro' },
   { ruta: '/admin/catalogos', nombre: 'Catálogos', icono: 'catalogos' },
+  { ruta: '/admin/etl', nombre: 'Importar Excel', icono: 'etl' },
 ] as const
 
 const trazos = {
   registro: 'M8 6H5v15h14V6h-3M9 4h6v4H9zM8 12h8m-8 4h5',
   catalogos: 'M5 4h14v16H5zm0 5h14M5 14h14M9 4v16',
+  etl: 'M14 4H6v16h12V8zm0 0v4h4M12 17v-6m-2.5 2.5L12 11l2.5 2.5',
   anuario: 'M13 6h6m0 0v6m0-6-8 8m7-1v6H5V7h6',
 }
 
@@ -26,15 +49,15 @@ function IconoPanel({ icono }: { icono: keyof typeof trazos }) {
     strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={trazos[icono]}/></svg>
 }
 
-export default function PanelAdmin({ viendoCatalogos }: { viendoCatalogos: boolean }) {
+export default function PanelAdmin({ vista }: { vista: VistaAdmin }) {
   const [estado, mostrar] = useState<EstadoPanel>({ tipo: 'cargando' })
   const [intento, reintentar] = useState(0)
   const [cerrando, cerrar] = useState(false)
   const [errorCierre, informarCierre] = useState('')
-  const tituloPanel = viendoCatalogos ? 'Catálogos académicos' : 'Registro de graduados'
+  const { titulo: tituloPanel, descripcion } = vistas[vista]
 
   const sesionVencida = useCallback(() => {
-    mostrar({ tipo: 'sin-sesion', mensaje: 'Iniciá sesión con una cuenta Admin para acceder al registro.' })
+    mostrar({ tipo: 'sin-sesion', mensaje: 'Iniciá sesión con una cuenta Admin para acceder al panel.' })
   }, [])
 
   useEffect(() => {
@@ -55,21 +78,21 @@ export default function PanelAdmin({ viendoCatalogos }: { viendoCatalogos: boole
           mostrar({ tipo: 'sin-sesion', mensaje: 'Esta sesión no tiene permiso para acceder al registro.' })
           return
         }
-        const catalogos = viendoCatalogos ? null :
-          await solicitarAdmin<CatalogosRegistro>('/api/admin/catalogos/registro', opciones)
+        const catalogos = vista === 'registro' ?
+          await solicitarAdmin<CatalogosRegistro>('/api/admin/catalogos/registro', opciones) : null
         if (!control.signal.aborted) mostrar({ tipo: 'listo', sesion, catalogos })
       } catch (fallo) {
         if (control.signal.aborted) return
         if (fallo instanceof ErrorAdmin && fallo.status === 401) sesionVencida()
         else if (fallo instanceof ErrorAdmin && fallo.status === 403) {
-          mostrar({ tipo: 'sin-sesion', mensaje: 'Esta sesión no tiene permiso para acceder al registro.' })
+          mostrar({ tipo: 'sin-sesion', mensaje: 'Esta sesión no tiene permiso para acceder al panel.' })
         } else mostrar({ tipo: 'error', mensaje: 'No se pudo cargar el panel administrativo.' })
       }
     }
 
     void abrirPanel()
     return () => control.abort()
-  }, [intento, sesionVencida, viendoCatalogos])
+  }, [intento, sesionVencida, vista])
 
   async function cerrarSesion() {
     cerrar(true)
@@ -85,7 +108,7 @@ export default function PanelAdmin({ viendoCatalogos }: { viendoCatalogos: boole
     }
   }
 
-  const rutaActiva = viendoCatalogos ? '/admin/catalogos' : '/admin'
+  const rutaActiva = vistas[vista].ruta
 
   return <div className="panel-admin">
     <aside className="navegacion-panel">
@@ -122,8 +145,7 @@ export default function PanelAdmin({ viendoCatalogos }: { viendoCatalogos: boole
       <main className="interior-panel-admin contenido-panel mx-auto" aria-labelledby="titulo-panel-admin">
         <div className="cabecera-panel-admin">
           <h1 id="titulo-panel-admin">{tituloPanel}</h1>
-          <p>{viendoCatalogos ? 'Gestioná las carreras, los grados y los códigos de oferta por sede.' :
-            'Creá un expediente o agregá titulaciones a una persona registrada.'}</p>
+          <p>{descripcion}</p>
         </div>
         {errorCierre && <p className="error-registro" role="alert">{errorCierre}</p>}
 
@@ -139,8 +161,9 @@ export default function PanelAdmin({ viendoCatalogos }: { viendoCatalogos: boole
             reintentar(valor => valor + 1)
           }}>Reintentar</button>
         </div>}
-        {estado.tipo === 'listo' && (viendoCatalogos ? <PanelCatalogos alExpirar={sesionVencida} /> :
-          estado.catalogos && <RegistroGraduados catalogos={estado.catalogos} alExpirar={sesionVencida} />)}
+        {estado.tipo === 'listo' && (vista === 'catalogos' ? <PanelCatalogos alExpirar={sesionVencida} /> :
+          vista === 'etl' ? <PanelEtl alExpirar={sesionVencida} /> :
+            estado.catalogos && <RegistroGraduados catalogos={estado.catalogos} alExpirar={sesionVencida} />)}
       </main>
     </div>
   </div>

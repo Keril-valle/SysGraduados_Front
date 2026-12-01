@@ -1,0 +1,339 @@
+.etl-panel { @apply grid gap-5; }
+
+.etl-carga,
+.etl-resultado,
+.etl-conciliacion {
+  @apply min-w-0;
+  border: 1px solid var(--borde-registro);
+  @apply rounded-panel;
+  background: var(--papel-registro);
+}
+
+.etl-carga {
+  @apply grid items-start;
+  grid-template-columns: minmax(0, .88fr) minmax(0, 1.12fr);
+  gap: clamp(22px, 4vw, 44px);
+  padding: clamp(18px, 3vw, 30px);
+}
+
+.etl-carga-texto h2,
+.etl-resultado h2,
+.etl-conciliacion h2 {
+  @apply m-0;
+  color: var(--vino-registro);
+  font: 700 clamp(1.65rem, 2.8vw, 2rem)/1 var(--font-editorial);
+  letter-spacing: -.02em;
+}
+
+.etl-carga-texto > p,
+.etl-conciliacion-cabecera p {
+  @apply mt-2 mb-0 text-tinta-suave;
+  font-size: .9rem;
+  line-height: 1.55;
+}
+
+.etl-contrato {
+  @apply m-0 mt-5;
+  border-top: 1px solid #e3d1b4;
+}
+
+.etl-contrato div {
+  @apply grid gap-2.5 py-2.5;
+  grid-template-columns: 104px minmax(0, 1fr);
+  border-bottom: 1px solid #eee1cd;
+}
+
+.etl-contrato dt {
+  @apply text-tinta-suave font-[650];
+  font-size: .82rem;
+}
+
+.etl-contrato dd {
+  @apply m-0 wrap-anywhere font-[650];
+  font-size: .87rem;
+  line-height: 1.35;
+}
+
+.etl-formulario { @apply grid content-start gap-3 min-w-0; }
+
+.zona-etl {
+  @apply grid min-h-[214px] place-items-center p-5;
+  border: 1.5px dashed #b5986b;
+  @apply rounded-panel;
+  background: #fffaf0;
+  transition: border-color 150ms ease, background-color 150ms ease;
+}
+
+.zona-etl[data-arrastrando="true"] {
+  border-color: var(--vino-registro);
+  background: #f7ead2;
+}
+
+.zona-etl-boton {
+  @apply grid w-full justify-items-center gap-2 py-3 bg-transparent;
+  border: 0;
+  color: var(--tinta-registro);
+  font: inherit;
+  cursor: pointer;
+  text-align: center;
+}
+
+.zona-etl-icono {
+  color: #a97836;
+  transition: color 150ms ease;
+}
+
+.zona-etl-boton:hover .zona-etl-icono,
+.zona-etl-boton:focus-visible .zona-etl-icono { color: var(--vino-registro); }
+.zona-etl-boton:disabled { @apply cursor-default; }
+
+.zona-etl-titulo { @apply font-[650]; font-size: .98rem; }
+
+.zona-etl-ayuda {
+  @apply text-tinta-suave;
+  font-size: .82rem;
+  line-height: 1.4;
+}
+
+.archivo-etl {
+  @apply grid w-full items-center gap-3 p-3.5;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  border: 1px solid #d8c19a;
+  @apply rounded-control;
+  background: #f8edd9;
+}
+
+.archivo-etl-icono { color: #9a6a2c; }
+
+.archivo-etl-nombre {
+  @apply m-0 wrap-anywhere font-[650];
+  font-size: .9rem;
+  line-height: 1.35;
+}
+
+.archivo-etl-meta {
+  @apply m-0 mt-[3px] text-tinta-suave;
+  font-size: .8rem;
+}
+
+.archivo-etl-quitar {
+  @apply min-h-9 bg-transparent px-1 underline cursor-pointer;
+  border: 0;
+  color: var(--vino-registro);
+  font: inherit;
+  font-size: .82rem;
+}
+
+.etl-envio { @apply flex flex-wrap items-center gap-3; }
+
+.etl-envio .control-vino {
+  @apply inline-flex min-h-11 items-center justify-center gap-2 px-5 font-[650];
+}
+
+.etl-ayuda {
+  @apply m-0 text-tinta-suave;
+  flex: 1 1 190px;
+  font-size: .82rem;
+  line-height: 1.4;
+}
+
+.etl-error {
+  @apply m-0;
+  color: #8b2539;
+  font-size: .85rem;
+  line-height: 1.45;
+}
+
+.etl-spinner {
+  @apply size-4 shrink-0;
+  border: 2px solid #e6cda8;
+  border-top-color: currentColor;
+  border-radius: 50%;
+}
+
+@keyframes girar-etl { to { transform: rotate(360deg); } }
+
+.etl-resultado {
+  padding: clamp(18px, 3vw, 30px);
+}
+
+@keyframes aparecer-etl {
+  from { opacity: 0; transform: translateY(8px); }
+}
+
+.etl-resultado-cabecera {
+  @apply flex flex-wrap items-start justify-between gap-4;
+}
+
+.etl-resultado h2:focus { outline: none; }
+.etl-resultado h2:focus-visible { outline: 3px solid #b86223; outline-offset: 3px; }
+
+.etl-lote-meta {
+  @apply mt-2 mb-0 text-tinta-suave;
+  font-size: .85rem;
+  line-height: 1.45;
+}
+
+.etl-lote-meta span { @apply wrap-anywhere font-[650]; color: var(--tinta-registro); }
+
+.etl-estado {
+  @apply inline-flex shrink-0 items-center gap-[7px] rounded-full px-2.5 py-1;
+  background: #ede5d7;
+  color: #544031;
+  font-size: .79rem;
+  font-weight: 650;
+}
+
+.etl-estado::before {
+  @apply size-[7px] shrink-0 rounded-full;
+  background: currentColor;
+  content: "";
+}
+
+.etl-estado[data-tono="listo"] { background: #e4ecdf; color: #3f5f3b; }
+.etl-estado[data-tono="pendiente"] { background: #f5e8c9; color: #7d5a16; }
+.etl-estado[data-tono="rechazo"],
+.etl-estado[data-tono="error"] { background: #f2dfe0; color: #8b2539; }
+
+.etl-composicion { @apply mt-6; }
+
+.etl-composicion-titulo {
+  @apply m-0 mb-2;
+  color: var(--tinta-registro);
+  font-size: .84rem;
+  font-weight: 650;
+}
+
+.etl-barra {
+  @apply flex h-2.5 overflow-hidden rounded-[3px];
+  background: #eadfce;
+}
+
+.etl-barra span { @apply block min-w-0; }
+.etl-barra [data-parte="nuevas"] { background: #682634; }
+.etl-barra [data-parte="vinculadas"] { background: #b8894a; }
+.etl-barra [data-parte="pendientes"] { background: #d9a441; }
+.etl-barra [data-parte="rechazadas"] { background: #9a3345; }
+.etl-barra [data-parte="sin-procesar"] { background: #cbb9a0; }
+
+.etl-cifras {
+  @apply mt-4 grid gap-px overflow-hidden rounded-control;
+  grid-template-columns: repeat(auto-fit, minmax(104px, 1fr));
+  border: 1px solid #e3d1b4;
+  background: #e3d1b4;
+}
+
+.etl-cifras div { @apply bg-papel px-3 py-2.5; }
+
+.etl-cifras dt {
+  @apply text-tinta-suave font-[650];
+  font-size: .76rem;
+}
+
+.etl-cifras dd {
+  @apply m-0 mt-[3px] tabular-nums font-bold;
+  color: #3c2c22;
+  font-size: 1.28rem;
+}
+
+.etl-cifras [data-tono="pendientes"] dd { color: #7d5a16; }
+.etl-cifras [data-tono="rechazadas"] dd,
+.etl-cifras [data-tono="error"] dd { color: #8b2539; }
+
+.etl-nota {
+  @apply mt-4 mb-0 py-2.5 pr-3 pl-3;
+  border-left: 3px solid #c39a52;
+  background: #faf1df;
+  color: #5a4426;
+  font-size: .85rem;
+  line-height: 1.5;
+}
+
+.etl-acciones { @apply mt-4 flex flex-wrap gap-2.5; }
+.etl-acciones .boton-registro-secundario { @apply inline-flex min-h-10.5 items-center justify-center px-4; }
+
+.etl-conciliacion { padding: clamp(18px, 3vw, 30px); }
+
+.etl-conciliacion-cabecera { @apply flex flex-wrap items-start justify-between gap-3; }
+
+.tabla-etl-envoltura {
+  @apply mt-4 overflow-x-auto rounded-control;
+  border: 1px solid #e3d1b4;
+}
+
+.tabla-etl {
+  @apply w-full border-collapse;
+  min-width: 720px;
+  font-size: .86rem;
+}
+
+.tabla-etl th,
+.tabla-etl td {
+  @apply px-3 py-2.5 text-right tabular-nums;
+  border-top: 1px solid #e6d7c1;
+  vertical-align: top;
+}
+
+.tabla-etl thead th {
+  background: #f4e8d2;
+  color: #582632;
+  font-size: .79rem;
+  font-weight: 650;
+}
+
+.tabla-etl thead th:first-child,
+.tabla-etl thead th:nth-child(2),
+.tabla-etl tbody th { text-align: left; }
+
+.tabla-etl tbody th { @apply font-[650]; }
+.tabla-etl tbody th[scope="rowgroup"] {
+  background: #faf4e8;
+  color: var(--vino-registro);
+  font-weight: 700;
+}
+
+.tabla-etl tbody tr:first-child > * { border-top: 0; }
+.tabla-etl tbody + tbody tr:first-child > * { border-top: 1px solid #e6d7c1; }
+.tabla-etl td[data-signo="mas"] { color: #3f5f3b; }
+.tabla-etl td[data-signo="menos"] { color: #8b2539; }
+.tabla-etl td[data-signo="cero"] { color: var(--tinta-suave); }
+
+.etl-vacio {
+  @apply m-0 mt-4 rounded-control px-4 py-5 text-tinta-suave;
+  border: 1px dashed #d8c19a;
+  font-size: .87rem;
+}
+
+.etl-desliza { display: none; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .etl-spinner { animation: girar-etl 800ms linear infinite; }
+  .etl-resultado { animation: aparecer-etl 240ms var(--ease-out) both; }
+}
+
+@media (max-width: 900px) {
+  .etl-carga { grid-template-columns: minmax(0, 1fr); }
+  .etl-contrato div { grid-template-columns: 128px minmax(0, 1fr); }
+}
+
+@media (max-width: 620px) {
+  .etl-carga,
+  .etl-resultado,
+  .etl-conciliacion { padding: 16px; }
+  .zona-etl { min-height: 190px; }
+  .etl-cifras { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .etl-acciones { @apply grid grid-cols-1; }
+  .etl-acciones .boton-registro-secundario { @apply w-full justify-center; }
+  .etl-contrato div { grid-template-columns: 96px minmax(0, 1fr); }
+  .etl-desliza { @apply m-0 mt-2 text-tinta-suave; display: block; font-size: .78rem; }
+}
+
+@media (forced-colors: active) {
+  .zona-etl,
+  .etl-nota,
+  .tabla-etl-envoltura,
+  .etl-vacio { border-color: CanvasText; }
+  .etl-barra,
+  .etl-barra span { forced-color-adjust: none; }
+  .etl-estado { border: 1px solid CanvasText; }
+}

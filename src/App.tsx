@@ -27,7 +27,8 @@ export default function App() {
   const buscando = pagina === '/buscar-graduado'
   const iniciandoSesion = pagina === '/login'
   const viendoCatalogos = pagina === '/admin/catalogos'
-  const administrando = pagina === '/admin' || viendoCatalogos
+  const viendoEtl = pagina === '/admin/etl'
+  const administrando = pagina === '/admin' || viendoCatalogos || viendoEtl
   const esPortada = !buscando && !iniciandoSesion && !administrando
   return <>
     {!administrando && <header className="encabezado">
@@ -49,7 +50,7 @@ export default function App() {
     </header>}
     {buscando && <BuscadorGraduados/>}
     {iniciandoSesion && <Login/>}
-    {administrando && <PanelAdmin viendoCatalogos={viendoCatalogos}/>}
+    {administrando && <PanelAdmin vista={viendoCatalogos ? 'catalogos' : viendoEtl ? 'etl' : 'registro'}/>}
     {esPortada && <Portada/>}
     <Toaster className={administrando ? 'avisos-app avisos-admin' : 'avisos-app'} position="top-right"
       visibleToasts={2} gap={9} containerAriaLabel="Notificaciones"

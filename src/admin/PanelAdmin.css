@@ -247,14 +247,21 @@
   }
   .marca-panel { @apply flex-nowrap px-0 py-1; border: 0; font-size: .86rem; }
   .marca-panel img { @apply w-[90px] shrink-0 px-1.5 py-1; }
-  .secciones-panel { @apply col-span-full row-start-2 mt-2 grid-cols-2 gap-2; }
-  .secciones-panel .enlace-panel { @apply justify-center; }
+  .secciones-panel { @apply col-span-full row-start-2 mt-2 gap-2; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .secciones-panel .enlace-panel {
+    flex-direction: column;
+    gap: 3px;
+    padding: 7px 4px;
+    font-size: .76rem;
+    line-height: 1.15;
+    text-align: center;
+  }
   .anuario-panel { @apply col-start-2 row-start-1 m-0 gap-1.5 px-1.5; }
   .barra-panel-interior { @apply min-h-14 py-1.5; }
   .nombre-panel { font-size: .82rem; }
   .sesion-panel-admin { gap: 8px; }
   .contenido-panel { @apply pt-5; }
-  .avisos-admin { --distancia-aviso-admin: 184px; }
+  .avisos-admin { --distancia-aviso-admin: 200px; }
 }
 @media (max-width: 505px) {
   .cabecera-panel-admin { @apply px-4; }

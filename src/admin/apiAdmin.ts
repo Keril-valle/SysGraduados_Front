@@ -6,6 +6,8 @@ export interface SesionAdmin {
 
 interface ProblemaApi {
   title?: string
+  detail?: string
+  error?: string
   codigo?: string
   campo?: string
   idPersona?: number

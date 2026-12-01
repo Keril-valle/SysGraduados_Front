@@ -10,6 +10,7 @@
 @import "./Login.css";
 @import "./admin/PanelCatalogos.css";
 @import "./admin/PanelAdmin.css";
+@import "./admin/PanelEtl.css";
 
 @source "./**/*.tsx";
 
