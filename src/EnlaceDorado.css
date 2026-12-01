@@ -1,0 +1,57 @@
+.control-vino {
+  border: 1px solid #702331; border-radius: 4px; padding: 8px 14px;
+  background: #822b39; color: #fff8ec; font: inherit; font-size: .85rem; cursor: pointer;
+  text-decoration: none;
+}
+.control-vino:hover { background: #68202d; }
+.control-vino:active { background: #52202a; }
+
+@supports (background-clip: text) {
+  .texto-enlace-dorado {
+    background-image: linear-gradient(
+      56deg,
+      transparent 40%,
+      #f7d78a 46%,
+      #fffdfa 50%,
+      #ffe8ab 53%,
+      transparent 59%
+    );
+    background-color: #fff8ec;
+    background-size: 260% 100%;
+    background-position: 100% 50%;
+    background-repeat: no-repeat;
+    background-clip: text;
+    color: transparent;
+    transition: background-color 160ms ease-out;
+  }
+
+  .enlace-dorado:is(:hover, :focus-visible) .texto-enlace-dorado,
+  .texto-enlace-dorado.brillo-al-desplazar {
+    background-color: #f2bf63;
+    animation: barrido-enlace-dorado 720ms cubic-bezier(.4, 0, .25, 1) both;
+  }
+}
+
+@keyframes barrido-enlace-dorado {
+  from { background-position: 100% 50%; }
+  to { background-position: 0% 50%; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .texto-enlace-dorado { transition: none; }
+  .enlace-dorado:is(:hover, :focus-visible) .texto-enlace-dorado,
+  .texto-enlace-dorado.brillo-al-desplazar { animation: none; }
+}
+
+@media (forced-colors: active) {
+  .texto-enlace-dorado,
+  .enlace-dorado:is(:hover, :focus-visible) .texto-enlace-dorado,
+  .texto-enlace-dorado.brillo-al-desplazar { background: none; color: inherit; animation: none; }
+}
+@media (max-width: 760px) {
+  .enlace-dorado { min-height: 36px; padding: 6px 9px; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .control-vino { transition: background-color 150ms ease; }
+}

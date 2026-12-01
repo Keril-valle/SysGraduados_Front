@@ -1,122 +1,95 @@
-import { useState } from 'react'
-import heroImg from './assets/hero.png'
-import reactLogo from './assets/react.svg'
-import viteLogo from './assets/vite.svg'
+import { useEffect, useState } from 'react'
+import '@fontsource-variable/cormorant-garamond'
+import '@fontsource-variable/cormorant-garamond/wght-italic.css'
 import './App.css'
+import Estadisticas from './Estadisticas'
+import BuscadorGraduados from './BuscadorGraduados'
+import EnlaceDorado from './EnlaceDorado'
+import Login from './Login'
+import PanelAdmin from './admin/PanelAdmin'
 
-function App() {
-  const [count, setCount] = useState(0)
+const fotos = [
+  'graduacion-una-dainer-fonseca',
+  'graduacion-chorotega-familia',
+  'FB_IMG_1795992348263',
+  'graduacion-chorotega-ceremonia',
+  'FB_IMG_1795992385425',
+]
+const movimientoReducido = window.matchMedia('(prefers-reduced-motion: reduce)')
 
-  return (
-    <>
-      <section id="center">
-        <div className="hero">
-          <img src={heroImg} className="base" width="170" height="179" alt="" />
-          <img src={reactLogo} className="framework" alt="React logo" />
-          <img src={viteLogo} className="vite" alt="Vite logo" />
+export default function App() {
+  const [sesionAdmin, confirmarSesionAdmin] = useState(false)
+  const pagina = window.location.pathname.replace(/\/$/, '')
+  const buscando = pagina === '/buscar-graduado'
+  const iniciandoSesion = pagina === '/login'
+  const viendoCatalogos = pagina === '/admin/catalogos'
+  const administrando = pagina === '/admin' || viendoCatalogos
+  const esPortada = !buscando && !iniciandoSesion && !administrando
+  return <>
+    <header className="encabezado">
+      <div className="certificado">
+        <a className="marca" href="/" aria-label="Universidad Nacional de Costa Rica, inicio">
+          <img src="/portada/una-graduados.png" alt="" />
+        </a>
+        <div className="sede">
+          <span>Sede Regional</span>
+          <strong>Chorotega</strong>
         </div>
-        <div>
-          <h1>Get started</h1>
-          <p>
-            Edit <code>src/App.tsx</code> and save to test <code>HMR</code>
-          </p>
+        <div className="acciones-encabezado">
+          <p className="campus">Liberia <span aria-hidden="true">·</span> Nicoya</p>
+          <EnlaceDorado href={esPortada ? '/buscar-graduado' : '/'}>
+            {esPortada ? 'Buscar graduado' : 'Volver al anuario'}
+          </EnlaceDorado>
+          {administrando && sesionAdmin && <EnlaceDorado href={viendoCatalogos ? '/admin' : '/admin/catalogos'}>
+            {viendoCatalogos ? 'Registro' : 'Catálogos'}
+          </EnlaceDorado>}
+          {!iniciandoSesion && !administrando && <EnlaceDorado href="/login">Iniciar sesión</EnlaceDorado>}
         </div>
-        <button
-          type="button"
-          className="counter"
-          onClick={() => setCount((count) => count + 1)}
-        >
-          Count is {count}
-        </button>
-      </section>
-
-      <div className="ticks"></div>
-
-      <section id="next-steps">
-        <div id="docs">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#documentation-icon"></use>
-          </svg>
-          <h2>Documentation</h2>
-          <p>Your questions, answered</p>
-          <ul>
-            <li>
-              <a href="https://vite.dev/" target="_blank">
-                <img className="logo" src={viteLogo} alt="" />
-                Explore Vite
-              </a>
-            </li>
-            <li>
-              <a href="https://react.dev/" target="_blank">
-                <img className="button-icon" src={reactLogo} alt="" />
-                Learn more
-              </a>
-            </li>
-          </ul>
-        </div>
-        <div id="social">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#social-icon"></use>
-          </svg>
-          <h2>Connect with us</h2>
-          <p>Join the Vite community</p>
-          <ul>
-            <li>
-              <a href="https://github.com/vitejs/vite" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#github-icon"></use>
-                </svg>
-                GitHub
-              </a>
-            </li>
-            <li>
-              <a href="https://chat.vite.dev/" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#discord-icon"></use>
-                </svg>
-                Discord
-              </a>
-            </li>
-            <li>
-              <a href="https://x.com/vite_js" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#x-icon"></use>
-                </svg>
-                X.com
-              </a>
-            </li>
-            <li>
-              <a href="https://bsky.app/profile/vite.dev" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#bluesky-icon"></use>
-                </svg>
-                Bluesky
-              </a>
-            </li>
-          </ul>
-        </div>
-      </section>
-
-      <div className="ticks"></div>
-      <section id="spacer"></section>
-    </>
-  )
+      </div>
+    </header>
+    {buscando && <BuscadorGraduados/>}
+    {iniciandoSesion && <Login/>}
+    {administrando && <PanelAdmin viendoCatalogos={viendoCatalogos} confirmarSesion={confirmarSesionAdmin}/>}
+    {esPortada && <Portada/>}
+  </>
 }
 
-export default App
+function Portada() {
+  const [{ indice, anterior }, cambiar] = useState({ indice: 0, anterior: -1 })
+  const [reducido, reducir] = useState(movimientoReducido.matches)
+  const [oculta, ocultar] = useState(document.hidden)
+  useEffect(() => {
+    const visibilidad = () => ocultar(document.hidden)
+    const movimiento = () => {
+      reducir(movimientoReducido.matches)
+      if (movimientoReducido.matches) cambiar({ indice: 0, anterior: -1 })
+    }
+    document.addEventListener('visibilitychange', visibilidad)
+    movimientoReducido.addEventListener('change', movimiento)
+    return () => {
+      document.removeEventListener('visibilitychange', visibilidad)
+      movimientoReducido.removeEventListener('change', movimiento)
+    }
+  }, [])
+  useEffect(() => {
+    if (reducido || oculta) return
+    const reloj = window.setTimeout(() => cambiar({ indice: (indice + 1) % fotos.length, anterior: indice }), 6000)
+    return () => window.clearTimeout(reloj)
+  }, [indice, reducido, oculta])
+
+  return <main>
+      <section className="hero" aria-labelledby="titulo-graduacion">
+        <div className="fotos" aria-hidden="true">
+          {fotos.map((foto, i) => {
+            const estado = i === indice ? ' activa' : i === anterior ? ' anterior' : ''
+            return <img key={foto} className={`foto foto-${i}${estado}`}
+              src={`/portada/${foto}.jpg`} alt="" fetchPriority={i === 0 ? 'high' : 'low'} />
+          })}
+        </div>
+        <div className="titulo">
+          <h1 id="titulo-graduacion">Estadísticas <em>de graduación</em></h1>
+        </div>
+      </section>
+      <Estadisticas/>
+  </main>
+}

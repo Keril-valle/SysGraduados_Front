@@ -1,4 +1,19 @@
-# React + TypeScript + Vite
+# SysGraduados · Frontend
+
+El anuario consulta la API pública de estadísticas. Para desarrollo local, inicia el perfil HTTP del backend en el puerto 5158 y ejecuta `npm run dev` en este repositorio. Vite reenvía las consultas bajo `/api/estadisticas`. Si el backend usa otro puerto, define `GRADUADOS_API_ORIGIN` antes de iniciar Vite.
+
+En producción sirve esa ruta bajo el mismo origen que el frontend, o configura `VITE_ESTADISTICAS_API` con la URL pública completa de las estadísticas antes de compilar. Si usas orígenes distintos, la API debe admitir el origen del frontend mediante CORS.
+
+Las pruebas de interfaz usan respuestas controladas. Para contrastar también las cifras en pantalla con una API local que contenga datos, ejecuta en PowerShell:
+
+```powershell
+$env:GRADUADOS_INTEGRACION = '1'
+npx playwright test
+```
+
+La página `/buscar-graduado` consulta `POST /api/graduados/buscar` desde el mismo origen. En producción configura el servidor para servir el frontend también en `/buscar-graduado` y dirigir `/api/graduados` al backend.
+
+## React + TypeScript + Vite
 
 This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
 

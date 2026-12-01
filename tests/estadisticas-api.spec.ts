@@ -1,0 +1,40 @@
+import { expect, test } from '@playwright/test'
+import type { Grupo, Totales } from '../src/datosEstadisticas'
+
+test('El anuario presenta los totales y filtros de la API local', async ({ page, request }, info) => {
+  test.skip(process.env.GRADUADOS_INTEGRACION !== '1', 'Requiere la API local con datos del ETL.')
+  const base = '/api/estadisticas'
+  const res = await request.get(base + '/resumen')
+  expect(res.ok()).toBe(true)
+  const totales: Totales = await res.json()
+  const formato = new Intl.NumberFormat('es-CR')
+  await page.goto('/')
+  const resumen = page.getByRole('article', { name: 'Resumen histórico' })
+  await resumen.scrollIntoViewIfNeeded()
+  await expect(resumen.locator('dd [aria-hidden]')).toHaveText([
+    formato.format(totales.personasGraduadas), formato.format(totales.titulaciones),
+  ])
+  const sede = page.getByRole('article', { name: 'Graduación por sede' })
+  await sede.locator('.lamina').scrollIntoViewIfNeeded()
+  const opciones = sede.getByRole('button', { name: 'Año', exact: true })
+  await expect(opciones).toBeEnabled()
+  await opciones.click()
+  const opcion = sede.getByRole('group', { name: 'Opciones de Año' }).getByRole('button').nth(1)
+  const anio = await opcion.innerText()
+  expect(anio).toBeTruthy()
+  const grupos: Grupo[] = await (await request.get(base + '/distribucion/campus?anioDesde=' + anio + '&anioHasta=' + anio)).json()
+  await opcion.click()
+  await expect(sede.locator('.ranking li')).toHaveCount(grupos.length)
+  await expect(sede.locator('strong.titulos')).toHaveText(grupos.map(g => formato.format(g.titulaciones) + ' títulos'))
+  await expect(sede.locator('strong.personas')).toHaveText(grupos.map(g => formato.format(g.personasGraduadas) + ' personas graduadas'))
+  await expect(sede.locator('.lamina')).toHaveCSS('opacity', '1')
+  await sede.screenshot({animations: 'disabled', path: info.outputPath('sede.png')})
+  await page.setViewportSize({width: 390, height: 844})
+  const genero = page.getByRole('article', {name: 'Distribución por género'})
+  await genero.locator('.lamina').scrollIntoViewIfNeeded()
+  await genero.getByRole('radio', {name: 'Títulos otorgados'}).check()
+  await expect(genero.locator('.centro')).toContainText(formato.format(totales.titulaciones))
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390)
+  await expect(genero.locator('.lamina')).toHaveCSS('opacity', '1')
+  await genero.screenshot({animations: 'disabled', path: info.outputPath('genero-movil.png')})
+})

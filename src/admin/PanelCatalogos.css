@@ -1,0 +1,69 @@
+.catalogos-panel { display: grid; gap: 16px; min-width: 0; }
+.catalogos-barra, .pie-catalogos, .acciones-alta-catalogos {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.categorias-catalogo { margin-bottom: 0; }
+.catalogos-panel .control-vino { min-height: 42px; padding-inline: 16px; }
+.listado-catalogos, .alta-catalogos {
+  min-width: 0;
+  border: 1px solid var(--borde-registro);
+  border-radius: 7px;
+  background: var(--papel-registro);
+}
+.listado-catalogos { overflow-anchor: none; }
+.resultados-catalogos { position: relative; }
+.resultados-catalogos[data-actualizando="true"]::before {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  inset: 0 0 auto;
+  height: 2px;
+  background: #ae8954;
+  pointer-events: none;
+}
+.busqueda-catalogos {
+  display: flex;
+  align-items: end;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: 16px clamp(12px, 3vw, 24px);
+}
+.busqueda-catalogos .campo-registro { flex: 1 1 220px; max-width: 440px; }
+.busqueda-catalogos .boton-registro-secundario { min-height: 44px; }
+.estado-catalogos, .pie-catalogos { padding: 16px clamp(12px, 3vw, 24px); margin: 0; border-top: 1px solid #e3d1b4; }
+.estado-catalogos p { margin: 0 0 8px; }
+.pie-catalogos p { margin: 0; color: #5f4a3b; font-size: .86rem; font-variant-numeric: tabular-nums; }
+.pie-catalogos nav { display: flex; gap: 7px; }
+.pie-catalogos button[aria-disabled="true"] { opacity: .65; cursor: default; background: #f8edd9; }
+.tabla-catalogos { width: 100%; table-layout: fixed; border-collapse: collapse; text-align: left; font-size: .91rem; }
+.tabla-catalogos th, .tabla-catalogos td {
+  padding: 11px clamp(8px, 2vw, 20px);
+  border-top: 1px solid #e3d1b4;
+  vertical-align: top;
+  overflow-wrap: anywhere;
+}
+.tabla-catalogos thead { background: #f4e8d2; color: #582632; font-size: .84rem; }
+.tabla-catalogos tr > :first-child { width: 16%; padding-inline-start: clamp(12px, 3vw, 24px); font-variant-numeric: tabular-nums; }
+.tabla-catalogos tr > :nth-child(3) { width: 28%; }
+.tabla-catalogos tbody th { font-weight: 650; }
+.tabla-catalogos small { display: block; margin-top: 3px; color: #5f4a3b; font-weight: 400; }
+.alta-catalogos { padding: 16px clamp(12px, 3vw, 24px); }
+.alta-catalogos fieldset { min-width: 0; border: 0; padding: 0; margin: 0; }
+.alta-catalogos legend { padding: 0; margin-bottom: 14px; color: var(--vino-registro); font-size: 1.15rem; font-weight: 700; }
+.acciones-alta-catalogos { justify-content: end; margin-top: 16px; }
+.catalogos-confirmacion { margin: 0; padding: 10px 14px; border: 1px solid #b1b397; border-radius: 4px; background: #f2f1e4; color: #3d4b30; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .tabla-catalogos tbody { animation: actualizar-datos 150ms var(--ease-out); }
+}
+
+@media (max-width: 505px) {
+  .tabla-catalogos { font-size: .84rem; }
+  .tabla-catalogos tr > :first-child { width: 23%; }
+  .tabla-catalogos tr > :nth-child(3) { width: 26%; }
+  .pie-catalogos { align-items: start; }
+}
