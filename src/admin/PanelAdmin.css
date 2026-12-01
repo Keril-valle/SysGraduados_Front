@@ -1,118 +1,145 @@
 .panel-admin {
   --tinta-registro: #352821;
   --vino-registro: #682634;
-  --borde-registro: #cbb592;
-  --papel-registro: #fffaf0;
-  min-height: calc(100svh - 90px);
-  padding: clamp(30px, 6vw, 72px) var(--margen-portada);
-  background: #f5eddf;
+  --borde-registro: #dccbb2;
+  --papel-registro: #fffcf6;
+  --margen-panel: clamp(20px, 3.3vw, 44px);
+  @apply grid min-h-svh;
+  grid-template-columns: 224px minmax(0, 1fr);
+  background: #f5efe5;
   color: var(--tinta-registro);
 }
 
-.interior-panel-admin { width: min(100%, 1120px); margin-inline: auto; }
+.navegacion-panel {
+  @apply sticky top-0 flex h-svh min-w-0 flex-col gap-5 self-start;
+  padding: 20px 16px 18px;
+  background: #27151c;
+  color: #f2e4d8;
+}
+
+.marca-panel {
+  @apply flex min-w-0 flex-wrap items-center gap-3 px-2 pb-5 no-underline;
+  border-bottom: 1px solid #5e3c43;
+  color: #fff0ce;
+  font-weight: 700;
+}
+
+.marca-panel img {
+  @apply block w-[124px] max-w-full rounded-control px-2 py-1.5;
+  background: #fbf0d8;
+}
+
+.secciones-panel { @apply grid content-start gap-1.5; }
+.enlace-panel {
+  @apply flex min-h-11 items-center gap-2.5 rounded-panel px-3 no-underline;
+  color: inherit;
+  font-size: .9rem;
+  font-weight: 650;
+}
+.enlace-panel:hover { background: #432730; color: #fff2d6; }
+.enlace-panel[aria-current="page"] {
+  background: #edcb87;
+  color: #351c22;
+}
+.navegacion-panel :focus-visible { outline-color: #edcb87; }
+.anuario-panel { @apply mt-auto; }
+
+.interior-panel-admin { width: min(calc(100% - 2 * var(--margen-panel)), 1200px); }
+.barra-panel {
+  background: #fffcf6;
+  border-bottom: 1px solid #e3d6c2;
+}
+.barra-panel-interior { @apply min-h-16 py-2; }
+.nombre-panel { font-size: .9rem; font-weight: 700; color: var(--vino-registro); }
+.sesion-panel-admin { font-size: .85rem; }
+.cuenta-panel { @apply min-w-0 truncate text-tinta-suave; }
+.barra-panel .salida-panel { @apply shrink-0 whitespace-nowrap; }
+.contenido-panel { padding-block: 28px 48px; }
+
 .cabecera-panel-admin {
-  display: flex;
-  align-items: end;
-  justify-content: space-between;
-  gap: 20px;
-  padding-bottom: 24px;
-  margin-bottom: 26px;
-  border-bottom: 3px double #a88b5b;
+  @apply mb-6 rounded-xl px-5 py-5;
+  border: 1px solid var(--borde-registro);
+  background: var(--papel-registro);
 }
 
 .cabecera-panel-admin h1 {
   color: var(--vino-registro);
-  font: 650 clamp(2.3rem, 5.5vw, 4.2rem)/.96 var(--fuente-editorial);
+  font: 700 2.4rem/1 var(--font-editorial);
   font-variant: normal;
-  letter-spacing: -.035em;
+  letter-spacing: -.025em;
 }
 
-.cabecera-panel-admin p { max-width: 45ch; margin: 10px 0 0; line-height: 1.5; color: #5f4a3b; }
-.sesion-panel-admin { display: grid; justify-items: end; gap: 7px; font-size: .85rem; }
-.sesion-panel-admin span { overflow-wrap: anywhere; }
-.sesion-panel-admin p { margin: 0; }
-
-.formulario-registro {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(230px, 28%);
-  align-items: start;
-  gap: clamp(20px, 4vw, 42px);
+.cabecera-panel-admin p {
+  @apply mt-2 mb-0 text-tinta-suave;
+  font-size: .92rem;
+  line-height: 1.5;
 }
 
-.grupos-registro { display: grid; min-width: 0; gap: 22px; }
+.formulario-registro { gap: clamp(20px, 4vw, 42px); }
 .grupo-registro, .resumen-registro, .registro-confirmado {
-  min-width: 0;
+  @apply min-w-0 m-0;
   padding: clamp(15px, 2.8vw, 26px);
-  margin: 0;
   border: 1px solid var(--borde-registro);
-  border-radius: 7px;
+  @apply rounded-panel;
   background: var(--papel-registro);
 }
 
 .grupo-registro > legend {
-  padding-inline: 8px;
+  @apply px-2;
   color: var(--vino-registro);
-  font: 700 clamp(1.65rem, 2.8vw, 2rem)/1 var(--fuente-editorial);
+  font: 700 clamp(1.65rem, 2.8vw, 2rem)/1 var(--font-editorial);
 }
 
-.modos-registro { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 20px; }
+.modos-registro { @apply flex flex-wrap gap-1.5 mb-5; }
 
 .modos-registro button, .boton-registro-secundario {
-  min-height: 42px;
-  padding: 7px 12px;
+  @apply min-h-10.5 py-[7px] px-3;
   border: 1px solid #ad9168;
-  border-radius: 4px;
+  @apply rounded-control;
   background: #f8edd9;
   color: var(--vino-registro);
   font: inherit;
   font-size: .87rem;
-  font-weight: 650;
-  cursor: pointer;
+  @apply font-[650] cursor-pointer;
 }
 
 .modos-registro button:hover, .boton-registro-secundario:hover { background: #efdfc4; }
 .modos-registro button[aria-pressed="true"] {
   border-color: var(--vino-registro);
   background: var(--vino-registro);
-  color: #fff8ec;
+  @apply text-crema;
 }
 
-.panel-admin button:disabled { opacity: .65; cursor: default; }
+.panel-admin button:disabled { @apply opacity-65 cursor-default; }
 .campos-registro, .campos-titulacion, .buscar-expediente {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  @apply grid grid-cols-2;
   gap: 13px 15px;
 }
 
-.campos-titulacion { grid-template-columns: minmax(140px, .65fr) minmax(0, 1fr); }
-.buscar-expediente { grid-template-columns: minmax(0, 1fr) auto; align-items: end; }
-.campo-registro { display: grid; align-content: start; gap: 6px; min-width: 0; font-size: .86rem; font-weight: 650; }
+.campos-titulacion { @apply grid-cols-[minmax(140px,.65fr)_minmax(0,1fr)]; }
+.buscar-expediente { @apply grid-cols-[minmax(0,1fr)_auto] items-end; }
+.campo-registro {
+  font-size: .86rem;
+  @apply font-[650];
+}
 .campo-registro input {
-  width: 100%;
-  min-width: 0;
-  min-height: 44px;
-  padding: 8px 10px;
+  @apply w-full min-w-0 min-h-11 py-2 px-2.5;
   border: 1px solid #a9906d;
-  border-radius: 4px;
-  background: #fffdf7;
+  @apply rounded-control bg-papel;
   color: var(--tinta-registro);
   font: inherit;
   font-size: .95rem;
-  font-weight: 400;
+  @apply font-normal;
 }
 
 .campo-registro [aria-invalid="true"] { border-color: #9a3345; }
-.campo-registro .filtro-disparador { min-height: 44px; }
+.campo-registro .filtro-disparador { @apply min-h-11; }
 .campo-registro .filtro-disparador[aria-invalid="true"] { border-color: #9a3345; }
-.entrada-cedula-registro { position: relative; }
-.entrada-cedula-registro[data-buscando="true"] input { padding-inline-end: 40px; }
+.entrada-cedula-registro[data-buscando="true"] input { @apply pe-10; }
 
 .spinner-cedula {
-  position: absolute;
   inset-block-start: calc(50% - 8px);
   inset-inline-end: 13px;
-  width: 16px;
-  height: 16px;
   border: 2px solid #d4b889;
   border-inline-start-color: var(--vino-registro);
   border-radius: 50%;
@@ -123,75 +150,116 @@
 }
 
 @keyframes girar-consulta-cedula { to { transform: rotate(360deg); } }
-.aviso-cedula { display: grid; justify-items: start; gap: 4px; font-weight: 400; }
-.datos-opcionales-registro { margin-top: 18px; }
+.aviso-cedula { @apply grid justify-items-start gap-1 font-normal; }
+.datos-opcionales-registro { @apply mt-4.5; }
 .datos-opcionales-registro summary {
-  padding-block: 7px;
-  width: fit-content;
+  @apply py-[7px] w-fit;
   color: var(--vino-registro);
   font-size: .88rem;
-  font-weight: 650;
-  cursor: pointer;
+  @apply font-[650] cursor-pointer;
 }
-.datos-opcionales-registro[open] .campos-registro { margin-top: 9px; }
-.fila-titulacion { min-width: 0; margin-bottom: 16px; }
-.fila-titulacion + .fila-titulacion { padding-top: 16px; border-top: 1px solid #e3d1b4; }
-.sedes-titulacion { min-width: 0; margin: 0 0 13px; padding: 0; border: 0; }
-.sedes-titulacion legend { margin-bottom: 6px; padding: 0; font-size: .86rem; font-weight: 650; }
-.opciones-sede-registro { display: flex; flex-wrap: wrap; gap: 6px 10px; }
+.datos-opcionales-registro[open] .campos-registro { @apply mt-[9px]; }
+.fila-titulacion { @apply min-w-0 mb-4; }
+.fila-titulacion + .fila-titulacion {
+  @apply pt-4;
+  border-top: 1px solid #e3d1b4;
+}
+.sedes-titulacion {
+  @apply min-w-0 p-0;
+  margin: 0 0 13px;
+  border: 0;
+}
+.sedes-titulacion legend {
+  @apply mb-1.5 p-0;
+  font-size: .86rem;
+  @apply font-[650];
+}
+.opciones-sede-registro { gap: 6px 10px; }
 .opciones-sede-registro label {
-  display: flex; align-items: center; gap: 7px; min-height: 42px; padding: 6px 12px;
-  border: 1px solid var(--borde-registro); border-radius: 4px; background: #fffdf7;
-  font-size: .88rem; cursor: pointer;
+  @apply flex items-center gap-[7px] min-h-10.5 py-1.5 px-3;
+  border: 1px solid var(--borde-registro);
+  @apply rounded-control bg-papel cursor-pointer;
+  font-size: .88rem;
 }
 .opciones-sede-registro label:has(input:checked) { border-color: #a3824d; background: #f0e1c5; }
-.opciones-sede-registro label:has(input:disabled) { opacity: .65; cursor: default; }
-.opciones-sede-registro input { margin: 0; accent-color: var(--vino-registro); }
+.opciones-sede-registro label:has(input:disabled) { @apply opacity-65 cursor-default; }
+.opciones-sede-registro input {
+  @apply m-0;
+  accent-color: var(--vino-registro);
+}
 .quitar-titulacion {
-  min-height: 40px;
-  margin-top: 3px;
-  padding: 3px 2px;
+  @apply min-h-10 mt-[3px] py-[3px] px-0.5 bg-transparent underline cursor-pointer;
   border: 0;
-  background: transparent;
   color: var(--vino-registro);
   font: inherit;
   font-size: .85rem;
-  text-decoration: underline;
-  cursor: pointer;
 }
 
-.resultados-expediente { padding: 10px 12px; margin: 12px 0 0; border: 1px solid var(--borde-registro); }
+.resultados-expediente {
+  @apply py-2.5 px-3;
+  margin: 12px 0 0;
+  border: 1px solid var(--borde-registro);
+}
 .resultados-expediente legend { color: var(--vino-registro); font-size: .85rem; }
-.resultados-expediente label { display: flex; align-items: start; gap: 8px; padding: 7px 0; cursor: pointer; }
+.resultados-expediente label { @apply flex items-start gap-2 py-[7px] px-0 cursor-pointer; }
 .resultados-expediente input { accent-color: var(--vino-registro); }
-.resultados-expediente small { display: block; color: #5f4a3b; }
-.expediente-seleccionado { margin-bottom: 0; overflow-wrap: anywhere; }
+.resultados-expediente small { @apply block text-tinta-suave; }
+.expediente-seleccionado { @apply mb-0 wrap-anywhere; }
 
-.resumen-registro { position: sticky; top: 18px; margin-top: 14px; }
-.registro-confirmado { max-width: 600px; }
+.resumen-registro { @apply sticky top-4.5 mt-3.5; }
+.registro-confirmado { @apply max-w-[600px]; }
 
 .resumen-registro h2, .registro-confirmado h2 {
-  margin: 0;
+  @apply m-0;
   color: var(--vino-registro);
-  font: 700 1.8rem/1 var(--fuente-editorial);
+  font: 700 1.8rem/1 var(--font-editorial);
 }
 
 .resumen-registro dl { margin: 16px 0 20px; }
-.resumen-registro dl div { display: grid; gap: 3px; padding-block: 9px; border-bottom: 1px solid #e3d1b4; }
-.resumen-registro dt { color: #5f4a3b; font-size: .8rem; }
-.resumen-registro dd { margin: 0; overflow-wrap: anywhere; font-size: .93rem; font-weight: 650; }
-.guardar-registro { width: 100%; min-height: 44px; font-weight: 650; }
+.resumen-registro dl div {
+  @apply grid gap-[3px] py-[9px];
+  border-bottom: 1px solid #e3d1b4;
+}
+.resumen-registro dt {
+  @apply text-tinta-suave;
+  font-size: .8rem;
+}
+.resumen-registro dd {
+  @apply m-0 wrap-anywhere;
+  font-size: .93rem;
+  @apply font-[650];
+}
+.guardar-registro { @apply w-full min-h-11 font-[650]; }
 .error-guardado-registro, .error-registro { color: #8b2539; font-size: .89rem; line-height: 1.45; }
-.error-guardado-registro { margin-bottom: 12px; }
+.error-guardado-registro { @apply mb-3; }
 .error-guardado-registro p { margin: 0 0 8px; }
 
-@media (max-width: 790px) {
+@media (max-width: 1080px) and (min-width: 901px), (max-width: 710px) {
   .formulario-registro { grid-template-columns: 1fr; }
-  .resumen-registro { position: static; margin-top: 0; }
+  .resumen-registro { @apply static mt-0; }
+}
+
+@media (max-width: 900px) {
+  .panel-admin { --margen-panel: clamp(16px, 4vw, 32px); grid-template-columns: minmax(0, 1fr); align-content: start; }
+  .navegacion-panel {
+    @apply static grid h-auto grid-cols-[minmax(0,1fr)_auto] items-center gap-x-2 gap-y-0 py-2;
+    padding-inline: var(--margen-panel);
+  }
+  .marca-panel { @apply flex-nowrap px-0 py-1; border: 0; font-size: .86rem; }
+  .marca-panel img { @apply w-[90px] shrink-0 px-1.5 py-1; }
+  .secciones-panel { @apply col-span-full row-start-2 mt-2 grid-cols-2 gap-2; }
+  .secciones-panel .enlace-panel { @apply justify-center; }
+  .anuario-panel { @apply col-start-2 row-start-1 m-0 gap-1.5 px-1.5; }
+  .barra-panel-interior { @apply min-h-14 py-1.5; }
+  .nombre-panel { font-size: .82rem; }
+  .sesion-panel-admin { gap: 8px; }
+  .contenido-panel { @apply pt-5; }
+  .avisos-admin { --distancia-aviso-admin: 184px; }
 }
 @media (max-width: 505px) {
-  .cabecera-panel-admin { align-items: start; flex-direction: column; }
-  .sesion-panel-admin { justify-items: start; }
+  .cabecera-panel-admin { @apply px-4; }
+  .cabecera-panel-admin h1 { font-size: 2rem; }
+  .marca-panel span { @apply sr-only; }
   .campos-registro, .campos-titulacion, .buscar-expediente { grid-template-columns: 1fr; }
-  .buscar-expediente button { justify-self: start; }
+  .buscar-expediente button { @apply justify-self-start; }
 }

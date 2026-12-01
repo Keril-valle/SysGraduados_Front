@@ -1,14 +1,14 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import Desplegable from '../Desplegable'
 import { useAlturaEstable } from '../useAlturaEstable'
+import { avisarCampoInvalido, notificar } from '../avisos'
 import Campo from './CampoAdmin'
 import { enviarAdmin, ErrorAdmin, solicitarAdmin } from './apiAdmin'
-import './PanelCatalogos.css'
 
 const categorias = {
-  ofertas: { nombre: 'Ofertas', alta: 'Agregar oferta' },
-  carreras: { nombre: 'Carreras', alta: 'Agregar carrera' },
-  grados: { nombre: 'Grados', alta: 'Agregar grado' },
+  ofertas: { nombre: 'Ofertas', alta: 'Agregar oferta', guardado: 'Oferta guardada' },
+  carreras: { nombre: 'Carreras', alta: 'Agregar carrera', guardado: 'Carrera guardada' },
+  grados: { nombre: 'Grados', alta: 'Agregar grado', guardado: 'Grado guardado' },
 } as const
 
 type Categoria = keyof typeof categorias
@@ -27,7 +27,6 @@ export default function PanelCatalogos({ alExpirar }: { alExpirar: () => void })
   const [resultado, mostrar] = useState<Resultado | null>(null)
   const [fallo, marcarFallo] = useState<Filtro | null>(null)
   const [agregando, agregar] = useState(false)
-  const [confirmacion, confirmar] = useState('')
   const categoria = categorias[filtro.tipo]
   const viendoOfertas = filtro.tipo === 'ofertas'
   const ultimo = resultado?.filtro.tipo === filtro.tipo ? resultado : null
@@ -55,19 +54,17 @@ export default function PanelCatalogos({ alExpirar }: { alExpirar: () => void })
   function cambiarCategoria(tipo: Categoria) {
     if (tipo === filtro.tipo) return
     escribir('')
-    confirmar('')
     filtrar({ tipo, pagina: 1, buscar: '' })
   }
 
   function buscar(evento: FormEvent<HTMLFormElement>) {
     evento.preventDefault()
-    confirmar('')
     filtrar({ ...filtro, pagina: 1, buscar: texto.trim() })
   }
 
   function creado(clave: string) {
     agregar(false)
-    confirmar('Se guardó el registro en ' + categoria.nombre.toLowerCase() + '.')
+    notificar({ id: 'catalogo', tipo: 'exito', titulo: categoria.guardado, mensaje: 'El registro ya está disponible en el catálogo.' })
     escribir(clave)
     filtrar({ ...filtro, pagina: 1, buscar: clave })
   }
@@ -75,7 +72,7 @@ export default function PanelCatalogos({ alExpirar }: { alExpirar: () => void })
   const paginas = datos ? Math.ceil(datos.total / datos.tamanoPagina) : 0
   const paginaVisible = ultimo?.filtro.pagina ?? 1
 
-  return <section className="catalogos-panel" aria-label="Catálogos">
+  return <section className="catalogos-panel grid gap-4 min-w-0" aria-label="Catálogos">
     <div className="catalogos-barra">
       <div className="modos-registro categorias-catalogo" role="group" aria-label="Tipo de catálogo">
         {(Object.keys(categorias) as Categoria[]).map(tipo => <button key={tipo} type="button"
@@ -83,16 +80,15 @@ export default function PanelCatalogos({ alExpirar }: { alExpirar: () => void })
           {categorias[tipo].nombre}
         </button>)}
       </div>
-      {!agregando && <button className="control-vino" type="button" onClick={() => { confirmar(''); agregar(true) }}>
+      {!agregando && <button className="control-vino" type="button" onClick={() => agregar(true)}>
         {categoria.alta}
       </button>}
     </div>
 
     {agregando && <AltaCatalogo tipo={filtro.tipo} alExpirar={alExpirar} cancelar={() => agregar(false)} creado={creado} />}
-    {confirmacion && <p className="catalogos-confirmacion" role="status">{confirmacion}</p>}
 
     <div className="listado-catalogos">
-      <form className="busqueda-catalogos" onSubmit={buscar}>
+      <form className="busqueda-catalogos flex items-end gap-2.5 flex-wrap" onSubmit={buscar}>
         <Campo etiqueta={'Buscar en ' + categoria.nombre.toLowerCase()}>
           {atributos => <input {...atributos} type="search" maxLength={256} value={texto}
             placeholder={viendoOfertas ? 'Código, título o sede' : 'Nombre'} onChange={evento => escribir(evento.target.value)} />}
@@ -100,13 +96,12 @@ export default function PanelCatalogos({ alExpirar }: { alExpirar: () => void })
         <button className="boton-registro-secundario" type="submit">Buscar</button>
         {filtro.buscar && <button className="quitar-titulacion" type="button" onClick={() => {
           escribir('')
-          confirmar('')
           filtrar({ ...filtro, pagina: 1, buscar: '' })
         }}>Limpiar búsqueda</button>}
       </form>
 
       {cargando && datos && <span className="total-accesible" role="status">Actualizando catálogo…</span>}
-      <div ref={marco} className="resultados-catalogos" aria-busy={cargando} data-actualizando={cargando && !!datos}>
+      <div ref={marco} className="resultados-catalogos relative" aria-busy={cargando} data-actualizando={cargando && !!datos}>
         <div ref={contenido}>
           {cargando && !datos && <div className="estado-catalogos" role="status">Cargando {categoria.nombre.toLowerCase()}…</div>}
           {peticionFallida && <div className="estado-catalogos">
@@ -116,7 +111,7 @@ export default function PanelCatalogos({ alExpirar }: { alExpirar: () => void })
           {datos && datos.filas.length === 0 && <p className="estado-catalogos" role="status">
             {ultimo.filtro.buscar ? 'No hay coincidencias. Probá con otro término.' : 'Todavía no hay registros en este catálogo.'}
           </p>}
-          {datos && datos.filas.length > 0 && <table className="tabla-catalogos" aria-label={categoria.nombre}>
+          {datos && datos.filas.length > 0 && <table className="tabla-catalogos w-full table-fixed border-collapse text-left" aria-label={categoria.nombre}>
             <thead><tr>
               <th scope="col">{viendoOfertas ? 'Código' : 'ID'}</th>
               <th scope="col">{viendoOfertas ? 'Título' : 'Nombre'}</th>
@@ -186,15 +181,15 @@ function AltaCatalogo({ tipo, alExpirar, cancelar, creado }: {
     const limpio = nombre.trim()
     const codigo = codigoTitulo.trim()
     if (!limpio || /[<>\p{Cc}]/u.test(limpio)) {
-      informar('Escribí un nombre sin signos de ángulo ni caracteres de control.')
+      avisarDatos('Escribí un nombre sin signos de ángulo ni caracteres de control.')
       return
     }
     if (ofertas && !/^[a-z0-9][a-z0-9._/-]{0,63}$/i.test(codigo)) {
-      informar('El código debe empezar con una letra o un número. Puede contener puntos, guiones, barras y guiones bajos.')
+      avisarDatos('El código debe empezar con una letra o un número. Puede contener puntos, guiones, barras y guiones bajos.')
       return
     }
     if (ofertas && (!carrera || !grado || !codigoUnidad)) {
-      informar('Seleccioná la carrera, el grado y la sede de la oferta.')
+      avisarDatos('Seleccioná la carrera, el grado y la sede de la oferta.', 'Faltan datos de la oferta')
       return
     }
     guardar(true)
@@ -206,16 +201,29 @@ function AltaCatalogo({ tipo, alExpirar, cancelar, creado }: {
       creado(ofertas ? codigo : limpio)
     } catch (fallo) {
       if (fallo instanceof ErrorAdmin && fallo.status === 401) alExpirar()
-      else informar(fallo instanceof ErrorAdmin && (fallo.status === 400 || fallo.status === 409) && fallo.problema.title
-        ? fallo.problema.title : 'No se pudo guardar el registro. Intentá de nuevo.')
+      else if (fallo instanceof ErrorAdmin && fallo.status === 400) {
+        avisarDatos(fallo.problema.title ?? 'Revisá los datos antes de guardar.')
+      } else if (fallo instanceof ErrorAdmin && fallo.status === 409) {
+        const mensaje = fallo.problema.title ?? 'Ya existe un registro con esos datos.'
+        informar(mensaje)
+        notificar({ id: 'catalogo', tipo: 'rechazo', titulo: 'Registro duplicado', mensaje })
+      } else {
+        informar('No se pudo guardar el registro. Intentá de nuevo.')
+        notificar({ id: 'catalogo', tipo: 'error', titulo: 'No se guardó el registro', mensaje: 'Intentá guardarlo de nuevo.' })
+      }
     } finally {
       guardar(false)
     }
   }
 
+  function avisarDatos(mensaje: string, titulo = 'Revisá el formulario') {
+    informar(mensaje)
+    notificar({ id: 'catalogo', tipo: 'aviso', titulo, mensaje })
+  }
+
   const sinOpciones = opciones && (!opciones.carreras.length || !opciones.grados.length || !opciones.sedes.length)
 
-  return <form className="alta-catalogos" onSubmit={guardarCatalogo} aria-busy={guardando}>
+  return <form className="alta-catalogos" onSubmit={guardarCatalogo} onInvalidCapture={evento => avisarCampoInvalido(evento, 'catalogo')} aria-busy={guardando}>
     <fieldset disabled={guardando}>
       <legend>{categorias[tipo].alta}</legend>
       <div className="campos-registro">

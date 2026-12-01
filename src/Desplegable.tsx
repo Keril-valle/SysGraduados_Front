@@ -1,5 +1,4 @@
 import { useLayoutEffect, useRef, useState } from 'react'
-import './Desplegable.css'
 
 interface Opcion { clave: string; nombre: string }
 
@@ -96,7 +95,7 @@ export default function Desplegable({ id, etiqueta, opciones: items, valor, plac
     boton.current?.focus({ preventScroll: true })
   }
 
-  return <div className="desplegable" onBlur={e => {
+  return <div className="desplegable relative" onBlur={e => {
     if (!e.currentTarget.contains(e.relatedTarget)) abrir(false)
   }} onKeyDown={e => {
     if (e.key === 'Escape' && abierto) {
@@ -138,12 +137,12 @@ export default function Desplegable({ id, etiqueta, opciones: items, valor, plac
       onClick={() => abierto ? cerrar() : mostrar()}>
       <span>{items.find(item => item.clave === valor)?.nombre ?? placeholder}</span>
     </button>
-    {abierto && <div popover="manual" id={id + '-opciones'} ref={menu} className="filtro-opciones" role="group"
+    {abierto && <div popover="manual" id={id + '-opciones'} ref={menu} className="filtro-opciones fixed inset-auto overflow-hidden flex-col gap-[5px]" role="group"
       aria-label={'Opciones de ' + etiqueta}>
       <input ref={buscador} type="search" className="buscar-opciones"
         placeholder="Buscar opciones…" aria-label={'Buscar en ' + etiqueta}
         value={consulta} onChange={e => buscar(e.target.value)} />
-      <div ref={lista} className="lista-opciones">
+      <div ref={lista} className="lista-opciones min-h-0 overflow-y-auto">
         {visibles.map(item => <button type="button" key={item.clave} aria-pressed={valor === item.clave} onClick={() => {
           cambiar(item.clave)
           cerrar()

@@ -1,4 +1,5 @@
 import react from '@vitejs/plugin-react'
+import tailwindcss from '@tailwindcss/vite'
 import tls from 'node:tls'
 import { defineConfig } from 'vite'
 
@@ -10,7 +11,7 @@ const origenAdmin = process.env.GRADUADOS_ADMIN_API_ORIGIN ||
 // https://vite.dev/config/
 export default defineConfig({
   devtools: { enabled: false },
-  plugins: [react()],
+  plugins: [react(), tailwindcss()],
   server: {
     proxy: {
       '^/api/(?:(?:auth|admin)(?:/|$)|graduados/?(?:\\?|$))': {

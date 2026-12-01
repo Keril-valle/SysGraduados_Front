@@ -1,5 +1,7 @@
 # SysGraduados · Frontend
 
+El frontend usa Tailwind CSS 4 con Vite. El tema, la tipografía y los colores compartidos están en `src/index.css`. Los componentes React usan utilidades para la distribución y sus hojas de estilo definen los degradados, los gráficos y las animaciones. Los controles conservan los estilos base del proyecto.
+
 El anuario consulta la API pública de estadísticas. Para desarrollo local, inicia el perfil HTTP del backend en el puerto 5158 y ejecuta `npm run dev` en este repositorio. Vite reenvía las consultas bajo `/api/estadisticas`. Si el backend usa otro puerto, define `GRADUADOS_API_ORIGIN` antes de iniciar Vite.
 
 En producción sirve esa ruta bajo el mismo origen que el frontend, o configura `VITE_ESTADISTICAS_API` con la URL pública completa de las estadísticas antes de compilar. Si usas orígenes distintos, la API debe admitir el origen del frontend mediante CORS.

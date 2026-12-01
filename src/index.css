@@ -1,12 +1,48 @@
+@layer theme, base, components, utilities;
+@import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/utilities.css" layer(utilities) source(none);
+@import "./App.css";
+@import "./Desplegable.css";
+@import "./AvisoDiploma.css";
+@import "./Estadisticas.css";
+@import "./BuscadorGraduados.css";
+@import "./EnlaceDorado.css";
+@import "./Login.css";
+@import "./admin/PanelCatalogos.css";
+@import "./admin/PanelAdmin.css";
+
+@source "./**/*.tsx";
+
+@theme inline {
+  --spacing: 4px;
+  --radius-control: 4px;
+  --radius-filtro: 5px;
+  --radius-panel: 7px;
+  --font-editorial: "Cormorant Garamond Variable", Georgia, serif;
+  --color-tinta: #382b23;
+  --color-tinta-suave: #5f4a3b;
+  --color-granate: #8d202f;
+  --color-marfil: #fffaf0;
+  --color-papel: #fffdf7;
+  --color-vino: #822b39;
+  --color-vino-oscuro: #68202d;
+  --color-tinta-anuario: #62554b;
+  --color-personas: #8b202e;
+  --color-titulos: #926220;
+  --color-tinta-filtro: #392b1f;
+  --color-fondo-filtro: #eee1c9;
+  --color-borde-filtro: #a88b58;
+  --color-crema: #fff8ec;
+}
+
 :root {
-  --fuente-editorial: "Cormorant Garamond Variable", Georgia, serif;
   --margen-portada: clamp(20px, 6vw, 104px);
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
   --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
   --ease-draw: cubic-bezier(0.645, 0.045, 0.355, 1);
 }
 
-* { box-sizing: border-box; }
+* { @apply box-border; }
 body { margin: 0; font-family: Inter, "Segoe UI", sans-serif; background: #fcfaf6; color: #182b41; }
 ::selection { background: #f4d393; color: #182b41; }
 :focus-visible { outline: 3px solid #b86223; outline-offset: 3px; }

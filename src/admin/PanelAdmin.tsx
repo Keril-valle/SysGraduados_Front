@@ -3,7 +3,6 @@ import EnlaceDorado from '../EnlaceDorado'
 import RegistroGraduados, { type CatalogosRegistro } from './RegistroGraduados'
 import PanelCatalogos from './PanelCatalogos'
 import { enviarAdmin, ErrorAdmin, solicitarAdmin, type SesionAdmin } from './apiAdmin'
-import './PanelAdmin.css'
 
 type EstadoPanel =
   | { tipo: 'cargando' }
@@ -11,10 +10,23 @@ type EstadoPanel =
   | { tipo: 'sin-sesion'; mensaje: string }
   | { tipo: 'error'; mensaje: string }
 
-export default function PanelAdmin({ viendoCatalogos, confirmarSesion }: {
-  viendoCatalogos: boolean
-  confirmarSesion: (activa: boolean) => void
-}) {
+const secciones = [
+  { ruta: '/admin', nombre: 'Registro', icono: 'registro' },
+  { ruta: '/admin/catalogos', nombre: 'Catálogos', icono: 'catalogos' },
+] as const
+
+const trazos = {
+  registro: 'M8 6H5v15h14V6h-3M9 4h6v4H9zM8 12h8m-8 4h5',
+  catalogos: 'M5 4h14v16H5zm0 5h14M5 14h14M9 4v16',
+  anuario: 'M13 6h6m0 0v6m0-6-8 8m7-1v6H5V7h6',
+}
+
+function IconoPanel({ icono }: { icono: keyof typeof trazos }) {
+  return <svg className="size-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6"
+    strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={trazos[icono]}/></svg>
+}
+
+export default function PanelAdmin({ viendoCatalogos }: { viendoCatalogos: boolean }) {
   const [estado, mostrar] = useState<EstadoPanel>({ tipo: 'cargando' })
   const [intento, reintentar] = useState(0)
   const [cerrando, cerrar] = useState(false)
@@ -22,9 +34,8 @@ export default function PanelAdmin({ viendoCatalogos, confirmarSesion }: {
   const tituloPanel = viendoCatalogos ? 'Catálogos académicos' : 'Registro de graduados'
 
   const sesionVencida = useCallback(() => {
-    confirmarSesion(false)
     mostrar({ tipo: 'sin-sesion', mensaje: 'Iniciá sesión con una cuenta Admin para acceder al registro.' })
-  }, [confirmarSesion])
+  }, [])
 
   useEffect(() => {
     const titulo = document.title
@@ -41,11 +52,9 @@ export default function PanelAdmin({ viendoCatalogos, confirmarSesion }: {
         const sesion = await solicitarAdmin<SesionAdmin>('/api/auth/sesion', opciones)
         if (control.signal.aborted) return
         if (sesion.rol !== 'Admin') {
-          confirmarSesion(false)
           mostrar({ tipo: 'sin-sesion', mensaje: 'Esta sesión no tiene permiso para acceder al registro.' })
           return
         }
-        confirmarSesion(true)
         const catalogos = viendoCatalogos ? null :
           await solicitarAdmin<CatalogosRegistro>('/api/admin/catalogos/registro', opciones)
         if (!control.signal.aborted) mostrar({ tipo: 'listo', sesion, catalogos })
@@ -53,7 +62,6 @@ export default function PanelAdmin({ viendoCatalogos, confirmarSesion }: {
         if (control.signal.aborted) return
         if (fallo instanceof ErrorAdmin && fallo.status === 401) sesionVencida()
         else if (fallo instanceof ErrorAdmin && fallo.status === 403) {
-          confirmarSesion(false)
           mostrar({ tipo: 'sin-sesion', mensaje: 'Esta sesión no tiene permiso para acceder al registro.' })
         } else mostrar({ tipo: 'error', mensaje: 'No se pudo cargar el panel administrativo.' })
       }
@@ -61,7 +69,7 @@ export default function PanelAdmin({ viendoCatalogos, confirmarSesion }: {
 
     void abrirPanel()
     return () => control.abort()
-  }, [intento, sesionVencida, viendoCatalogos, confirmarSesion])
+  }, [intento, sesionVencida, viendoCatalogos])
 
   async function cerrarSesion() {
     cerrar(true)
@@ -77,37 +85,63 @@ export default function PanelAdmin({ viendoCatalogos, confirmarSesion }: {
     }
   }
 
-  return <main className="panel-admin" aria-labelledby="titulo-panel-admin">
-    <div className="interior-panel-admin">
-      <header className="cabecera-panel-admin">
-        <div>
+  const rutaActiva = viendoCatalogos ? '/admin/catalogos' : '/admin'
+
+  return <div className="panel-admin">
+    <aside className="navegacion-panel">
+      <a className="marca-panel" href="/" aria-label="Universidad Nacional de Costa Rica, inicio">
+        <img src="/portada/una-graduados.png" alt="" />
+        <span>Graduados UNA</span>
+      </a>
+      <nav className="secciones-panel" aria-label="Menú del panel administrativo">
+        {secciones.map(({ ruta, nombre, icono }) => <a key={ruta} className="enlace-panel" href={ruta}
+          aria-current={rutaActiva === ruta ? 'page' : undefined}>
+          <IconoPanel icono={icono}/>
+          {nombre}
+        </a>)}
+      </nav>
+      <a className="enlace-panel anuario-panel" href="/">
+        <IconoPanel icono="anuario"/>
+        <span>Ver anuario</span>
+      </a>
+    </aside>
+
+    <div className="espacio-panel min-w-0">
+      <header className="barra-panel">
+        <div className="interior-panel-admin barra-panel-interior mx-auto flex items-center justify-between gap-3">
+          <span className="nombre-panel">Administración</span>
+          {estado.tipo === 'listo' && <div className="sesion-panel-admin flex min-w-0 items-center gap-3">
+            <span className="cuenta-panel" title={estado.sesion.usuario}>{estado.sesion.usuario}</span>
+            <button className="boton-registro-secundario salida-panel" type="button" disabled={cerrando} onClick={cerrarSesion}>
+              {cerrando ? 'Cerrando…' : 'Cerrar sesión'}
+            </button>
+          </div>}
+        </div>
+      </header>
+
+      <main className="interior-panel-admin contenido-panel mx-auto" aria-labelledby="titulo-panel-admin">
+        <div className="cabecera-panel-admin">
           <h1 id="titulo-panel-admin">{tituloPanel}</h1>
           <p>{viendoCatalogos ? 'Gestioná las carreras, los grados y los códigos de oferta por sede.' :
             'Creá un expediente o agregá titulaciones a una persona registrada.'}</p>
         </div>
-        {estado.tipo === 'listo' && <div className="sesion-panel-admin">
-          <span>{estado.sesion.usuario}</span>
-          <button className="boton-registro-secundario" type="button" disabled={cerrando} onClick={cerrarSesion}>
-            {cerrando ? 'Cerrando…' : 'Cerrar sesión'}
-          </button>
-          {errorCierre && <p className="error-registro" role="alert">{errorCierre}</p>}
-        </div>}
-      </header>
+        {errorCierre && <p className="error-registro" role="alert">{errorCierre}</p>}
 
-      {estado.tipo === 'cargando' && <p role="status">Cargando el panel administrativo…</p>}
-      {estado.tipo === 'sin-sesion' && <div className="registro-confirmado">
-        <p role="status">{estado.mensaje}</p>
-        <EnlaceDorado href="/login">Iniciar sesión</EnlaceDorado>
-      </div>}
-      {estado.tipo === 'error' && <div className="registro-confirmado">
-        <p role="alert">{estado.mensaje}</p>
-        <button className="control-vino" type="button" onClick={() => {
-          mostrar({ tipo: 'cargando' })
-          reintentar(valor => valor + 1)
-        }}>Reintentar</button>
-      </div>}
-      {estado.tipo === 'listo' && (viendoCatalogos ? <PanelCatalogos alExpirar={sesionVencida} /> :
-        estado.catalogos && <RegistroGraduados catalogos={estado.catalogos} alExpirar={sesionVencida} />)}
+        {estado.tipo === 'cargando' && <p role="status">Cargando el panel administrativo…</p>}
+        {estado.tipo === 'sin-sesion' && <div className="registro-confirmado">
+          <p role="status">{estado.mensaje}</p>
+          <EnlaceDorado href="/login">Iniciar sesión</EnlaceDorado>
+        </div>}
+        {estado.tipo === 'error' && <div className="registro-confirmado">
+          <p role="alert">{estado.mensaje}</p>
+          <button className="control-vino" type="button" onClick={() => {
+            mostrar({ tipo: 'cargando' })
+            reintentar(valor => valor + 1)
+          }}>Reintentar</button>
+        </div>}
+        {estado.tipo === 'listo' && (viendoCatalogos ? <PanelCatalogos alExpirar={sesionVencida} /> :
+          estado.catalogos && <RegistroGraduados catalogos={estado.catalogos} alExpirar={sesionVencida} />)}
+      </main>
     </div>
-  </main>
+  </div>
 }

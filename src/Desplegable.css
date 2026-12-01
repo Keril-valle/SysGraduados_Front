@@ -1,31 +1,47 @@
-.desplegable { position: relative; }
-.desplegable:focus-within { z-index: 2; }
+.desplegable:focus-within { @apply z-2; }
 .desplegable .filtro-disparador, .desplegable .filtro-opciones button {
-  width: 100%; text-align: left; color: #392b1f; text-decoration: none;
-  background: transparent; border: 0; cursor: pointer; font: inherit;
+  @apply w-full text-left text-tinta-filtro no-underline bg-transparent cursor-pointer;
+  border: 0;
+  font: inherit;
 }
 .desplegable .filtro-disparador {
-  display: flex; align-items: center; justify-content: space-between; gap: 10px;
-  min-height: 42px; padding: 7px 12px; background: #eee1c9; border: 1px solid #a88b58; border-radius: 5px;
+  @apply flex items-center justify-between gap-2.5 min-h-10.5 py-[7px] px-3 bg-fondo-filtro;
+  border: 1px solid var(--color-borde-filtro);
+  @apply rounded-filtro;
 }
-.filtro-disparador span { min-width: 0; white-space: normal; overflow-wrap: anywhere; }
-.filtro-disparador::after { content: ""; width: 6px; height: 6px; border: solid #77531d; border-width: 0 2px 2px 0; transform: rotate(45deg); flex: none; }
+.filtro-disparador span { @apply min-w-0 whitespace-normal wrap-anywhere; }
+.filtro-disparador::after {
+  content: "";
+  @apply size-1.5 flex-none;
+  border: solid #77531d;
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+}
 .filtro-disparador[aria-expanded="true"]::after { transform: rotate(225deg); }
-.filtro-disparador:disabled { opacity: .65; cursor: default; }
+.filtro-disparador:disabled { @apply opacity-65 cursor-default; }
 .filtro-opciones {
-  position: fixed; inset: auto; margin: 0; padding: 5px; overflow: hidden;
-  display: flex; flex-direction: column; gap: 5px;
-  color: #392b1f; background: #f4ead6; border: 1px solid #a88b58;
-  border-radius: 5px; box-shadow: 0 7px 20px #50351830;
+  @apply m-0 p-[5px] flex text-tinta-filtro;
+  background: #f4ead6;
+  border: 1px solid var(--color-borde-filtro);
+  @apply rounded-filtro;
+  box-shadow: 0 7px 20px #50351830;
 }
 .filtro-opciones .buscar-opciones {
-  width: 100%; min-width: 0; min-height: 39px; padding: 6px 9px;
-  border: 1px solid #a88b58; border-radius: 4px; background: #fffaf0; color: #392b1f; font: inherit;
+  @apply w-full min-w-0 min-h-[39px] py-1.5 px-[9px];
+  border: 1px solid var(--color-borde-filtro);
+  @apply rounded-control bg-marfil text-tinta-filtro;
+  font: inherit;
 }
 .buscar-opciones:focus-visible { outline-offset: -1px; }
-.lista-opciones { min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-color: #a88b58 #eadcc1; }
-.lista-opciones p { margin: 6px 9px; }
-.desplegable .filtro-opciones button { display: block; padding: 6px 9px; min-height: 34px; overflow-wrap: anywhere; border-radius: 3px; }
-.desplegable .filtro-opciones button[aria-pressed="true"] { background: #e6d1a7; font-weight: 700; }
+.lista-opciones {
+  @apply overscroll-contain;
+  scrollbar-color: #a88b58 #eadcc1;
+}
+.lista-opciones p { @apply my-1.5 mx-[9px]; }
+.desplegable .filtro-opciones button { @apply block py-1.5 px-[9px] min-h-8.5 wrap-anywhere rounded-[3px]; }
+.desplegable .filtro-opciones button[aria-pressed="true"] {
+  background: #e6d1a7;
+  @apply font-bold;
+}
 .desplegable .filtro-opciones button:is(:hover, :focus-visible) { background: #ddbf82; outline: 1px solid #8c6528; outline-offset: -1px; }
 .desplegable .filtro-opciones button:active { background: #cba35f; }

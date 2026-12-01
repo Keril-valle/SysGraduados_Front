@@ -1,9 +1,10 @@
 .control-vino {
-  border: 1px solid #702331; border-radius: 4px; padding: 8px 14px;
-  background: #822b39; color: #fff8ec; font: inherit; font-size: .85rem; cursor: pointer;
-  text-decoration: none;
+  border: 1px solid #702331;
+  @apply rounded-control py-2 px-3.5 bg-vino text-crema cursor-pointer no-underline;
+  font: inherit;
+  font-size: .85rem;
 }
-.control-vino:hover { background: #68202d; }
+.control-vino:hover { @apply bg-vino-oscuro; }
 .control-vino:active { background: #52202a; }
 
 @supports (background-clip: text) {
@@ -16,12 +17,10 @@
       #ffe8ab 53%,
       transparent 59%
     );
-    background-color: #fff8ec;
+    @apply bg-crema;
     background-size: 260% 100%;
     background-position: 100% 50%;
-    background-repeat: no-repeat;
-    background-clip: text;
-    color: transparent;
+    @apply bg-no-repeat bg-clip-text text-transparent;
     transition: background-color 160ms ease-out;
   }
 
@@ -46,10 +45,14 @@
 @media (forced-colors: active) {
   .texto-enlace-dorado,
   .enlace-dorado:is(:hover, :focus-visible) .texto-enlace-dorado,
-  .texto-enlace-dorado.brillo-al-desplazar { background: none; color: inherit; animation: none; }
+  .texto-enlace-dorado.brillo-al-desplazar {
+    background: none;
+    @apply text-inherit;
+    animation: none;
+  }
 }
 @media (max-width: 760px) {
-  .enlace-dorado { min-height: 36px; padding: 6px 9px; }
+  .enlace-dorado { @apply min-h-9 py-1.5 px-[9px]; }
 }
 
 @media (prefers-reduced-motion: no-preference) {

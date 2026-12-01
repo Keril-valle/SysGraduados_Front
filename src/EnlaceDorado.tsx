@@ -1,5 +1,4 @@
 import { useEffect, useRef, type ReactNode } from 'react'
-import './EnlaceDorado.css'
 
 export default function EnlaceDorado({ href, children }: { href: string; children: ReactNode }) {
   const texto = useRef<HTMLSpanElement>(null)

@@ -1,12 +1,50 @@
 import { expect, test } from '@playwright/test'
 
+test('Las flechas paginan la búsqueda enviada y permiten reintentar', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  const solicitadas: number[] = []
+  await page.route('**/api/graduados/buscar', route => {
+    const { pagina, consulta, tipo } = route.request().postDataJSON()
+    expect({ consulta, tipo }).toEqual({ consulta: 'Persona', tipo: 'nombre' })
+    solicitadas.push(pagina)
+    if (solicitadas.length === 2) return route.fulfill({ status: 503 })
+    return route.fulfill({ json: {
+      hayMas: pagina === 1,
+      personas: [{ id: pagina, nombre: 'Persona de página ' + pagina, titulaciones: [] }],
+    } })
+  })
+  await page.goto('/buscar-graduado')
+  await page.getByRole('radio', { name: 'Nombre' }).check()
+  const entrada = page.getByLabel('Nombre o apellidos')
+  await entrada.fill('Persona')
+  await page.getByRole('button', { name: 'Buscar', exact: true }).click()
+  const anterior = page.getByRole('button', { name: 'Página anterior' })
+  const siguiente = page.getByRole('button', { name: 'Página siguiente' })
+  await expect(anterior).toBeDisabled()
+  await expect(siguiente).toBeEnabled()
+  await expect(page.getByText(/personas? encontradas?/)).toHaveCount(0)
+  await entrada.fill('Otra búsqueda')
+  await siguiente.click()
+  await expect(page.getByRole('alert')).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Persona de página 1' })).toBeVisible()
+  await siguiente.click()
+  await expect(page.getByRole('heading', { name: 'Persona de página 2' })).toBeVisible()
+  await expect(page.getByRole('alert')).toHaveCount(0)
+  await expect(siguiente).toBeDisabled()
+  await anterior.focus()
+  await page.keyboard.press('Enter')
+  await expect(page.getByRole('heading', { name: 'Persona de página 1' })).toBeVisible()
+  await expect(anterior).toBeDisabled()
+  expect(solicitadas).toEqual([1, 2, 2, 1])
+})
+
 for (const width of [390, 1440]) {
   test('Busca una persona desde el encabezado a ' + width, async ({ page }, info) => {
     await page.setViewportSize({ width, height: 844 })
     await page.route('**/api/estadisticas/**', route => route.abort())
     await page.route('**/api/graduados/buscar', route => {
       const consulta = route.request().postDataJSON()
-      expect(consulta).toEqual({ tipo: 'nombre', consulta: 'Persona Ejemplo' })
+      expect(consulta).toEqual({ tipo: 'nombre', consulta: 'Persona Ejemplo', pagina: 1 })
       expect(route.request().headers().authorization).toBeUndefined()
       return route.fulfill({ json: { hayMas: false, personas: [{
         id: 1, nombre: 'Persona Ejemplo', titulaciones: [{
@@ -18,11 +56,13 @@ for (const width of [390, 1440]) {
     await page.getByRole('link', { name: 'Buscar graduado' }).click()
     await expect(page).toHaveURL(/\/buscar-graduado$/)
     await expect(page.getByRole('heading', { name: 'Buscar titulaciones', level: 1 })).toBeVisible()
+    await expect(page.getByRole('banner').getByText(/Liberia|Nicoya/)).toHaveCount(0)
     await expect(page.getByLabel('Número de cédula')).toBeVisible()
     await page.getByRole('radio', { name: 'Nombre' }).check()
     await page.getByLabel('Nombre o apellidos').fill('Persona Ejemplo')
     await page.getByRole('button', { name: 'Buscar', exact: true }).click()
     await expect(page.getByText('Campus Nicoya')).toBeVisible()
+    await expect(page.getByRole('navigation', { name: 'Páginas de resultados' })).toHaveCount(0)
     await expect(page.getByText('Bachillerato en Ingeniería Hidrológica')).toBeVisible()
     const ver = page.getByRole('button', { name: /Ver diploma de Bachillerato/ })
     await ver.click()

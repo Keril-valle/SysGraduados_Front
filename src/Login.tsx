@@ -1,7 +1,7 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import GraduadoVisibilidad from './GraduadoVisibilidad'
 import { obtenerCsrf } from './admin/apiAdmin'
-import './Login.css'
+import { avisarCampoInvalido, notificar } from './avisos'
 
 export default function Login() {
   const [visible, mostrar] = useState(false)
@@ -44,37 +44,41 @@ export default function Login() {
         window.location.replace('/admin')
       } else if (respuesta.status === 401) {
         informar('Revisá el correo y la contraseña.')
+        notificar({ id: 'login', tipo: 'rechazo', titulo: 'Acceso rechazado', mensaje: 'Verificá las credenciales antes de volver a ingresar.' })
       } else if (respuesta.status === 429) {
         informar('Hubo demasiados intentos. Esperá unos minutos antes de volver a ingresar.')
+        notificar({ id: 'login', tipo: 'aviso', titulo: 'Demasiados intentos', mensaje: 'Esperá unos minutos antes de volver a ingresar.' })
       } else {
         throw new Error()
       }
     } catch {
       informar('No pudimos iniciar sesión. Intentá de nuevo.')
+      notificar({ id: 'login', tipo: 'error', titulo: 'No se pudo iniciar sesión', mensaje: 'Intentá de nuevo en unos momentos.' })
     } finally {
       enviar(false)
     }
   }
 
-  return <main className="pagina-login" aria-labelledby="titulo-login">
-    <div className="fondo-login" aria-hidden="true">
-      <img className="fondo-login__foto" src="/portada/graduacion-una-dainer-fonseca.jpg"
+  return <main className="pagina-login relative isolate grid place-items-center overflow-hidden" aria-labelledby="titulo-login">
+    <div className="fondo-login absolute inset-0 z-0 overflow-hidden pointer-events-none" aria-hidden="true">
+      <img className="fondo-login__foto absolute w-[108%] h-[108%] object-cover" src="/portada/graduacion-una-dainer-fonseca.jpg"
         alt="" fetchPriority="high" decoding="async" />
-      <span className="anillo-login anillo-login--1" />
-      <span className="anillo-login anillo-login--2" />
-      <span className="anillo-login anillo-login--3" />
-      <span className="anillo-login anillo-login--4" />
+      <span className="anillo-login anillo-login--1 absolute z-2" />
+      <span className="anillo-login anillo-login--2 absolute z-2" />
+      <span className="anillo-login anillo-login--3 absolute z-2" />
+      <span className="anillo-login anillo-login--4 absolute z-2" />
     </div>
 
-    <section className="tarjeta-login">
-      <div className="foto-login" aria-hidden="true">
+    <section className="tarjeta-login relative z-1 grid grid-cols-[minmax(0,.82fr)_minmax(0,1.18fr)] overflow-hidden">
+      <div className="foto-login relative grid items-end min-h-full isolate overflow-hidden" aria-hidden="true">
         <img src="/portada/graduacion-chorotega-ceremonia.jpg" alt="" decoding="async" />
         <span>UNA Chorotega</span>
       </div>
       <div className="contenido-login">
         <h1 id="titulo-login">Iniciar sesión</h1>
         <p className="entrada-login">Acceso para el equipo administrativo del anuario de graduación.</p>
-        <form className="formulario-login" onSubmit={ingresar} aria-busy={enviando}>
+        <form className="formulario-login" onSubmit={ingresar}
+          onInvalidCapture={evento => avisarCampoInvalido(evento, 'login')} aria-busy={enviando}>
           <div className="campo-login">
             <label htmlFor="correo-login">Correo electrónico</label>
             <input id="correo-login" name="correo" type="email" autoComplete="username"
@@ -82,7 +86,7 @@ export default function Login() {
           </div>
           <div className="campo-login">
             <label htmlFor="contrasena-login">Contraseña</label>
-            <div className="campo-contrasena">
+            <div className="campo-contrasena relative">
               <input id="contrasena-login" name="contrasena" type={visible ? 'text' : 'password'}
                 autoComplete="current-password" maxLength={256} required />
               <GraduadoVisibilidad visible={visible} alternar={() => mostrar(valor => !valor)} />

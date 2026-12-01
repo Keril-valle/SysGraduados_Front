@@ -4,7 +4,7 @@ interface GraduadoVisibilidadProps {
 }
 
 export default function GraduadoVisibilidad({ visible, alternar }: GraduadoVisibilidadProps) {
-  return <button className="graduado-visibilidad" type="button" onClick={alternar}
+  return <button className="graduado-visibilidad absolute grid place-items-center w-13.5 min-h-11" type="button" onClick={alternar}
     aria-label={visible ? 'Ocultar contraseña' : 'Mostrar contraseña'} aria-controls="contrasena-login"
     aria-pressed={visible} data-visible={visible}>
     <svg viewBox="0 0 62 54" aria-hidden="true" focusable="false">

@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { nombreSexo, useConsulta, type Consulta, type Grupo, type Totales } from './datosEstadisticas'
 import Desplegable from './Desplegable'
+import { notificar } from './avisos'
 import { useAlturaEstable } from './useAlturaEstable'
-import './Estadisticas.css'
 
 interface Anual { anio: number; personas: number; titulos: number }
 type Escala = (n: number) => number
@@ -90,8 +90,8 @@ function Lamina({ titulo, leyenda, children }: { titulo: string; leyenda: ReactN
     observer.observe(el)
     return () => observer.disconnect()
   }, [])
-  return <article className="escena" aria-label={titulo}>
-    <div ref={ref} className="lamina" data-visible="false">
+  return <article className="escena min-h-svh grid content-center" aria-label={titulo}>
+    <div ref={ref} className="lamina grid grid-cols-[minmax(0,1fr)] items-center max-w-[970px]" data-visible="false">
       <header><h3>{titulo}</h3>{leyenda}</header>
       {children}
     </div>
@@ -159,7 +159,7 @@ function GraficoAnual({ grupos, lineas = false }: { grupos: Grupo[]; lineas?: bo
   const y = (n: number) => 202 - n / techo * 157
   const puntos = (m: Medida) => anuario.map((d, i) => x(i) + ',' + y(d[m])).join(' ')
   const descripcion = anuario.map(d => lineas ? d.anio + ': ' + d.personas + ' personas y ' + d.titulos + ' títulos' : d.anio + ': ' + d.titulos + ' títulos').join('. ')
-  return <div className="marco-anual" tabIndex={0} role="region" aria-label="Gráfico por año de juramentación"><svg className="grafico-anual" style={{ minWidth: Math.min(ancho, anuario.length * 34) }} viewBox={`0 0 ${ancho} 234`} role={lineas ? 'group' : 'img'} aria-label={descripcion}>
+  return <div className="marco-anual overflow-x-auto max-w-full" tabIndex={0} role="region" aria-label="Gráfico por año de juramentación"><svg className="grafico-anual block w-full max-h-110" style={{ minWidth: Math.min(ancho, anuario.length * 34) }} viewBox={`0 0 ${ancho} 234`} role={lineas ? 'group' : 'img'} aria-label={descripcion}>
     {[0, intervalo, intervalo * 2, intervalo * 3, techo].map(n => <g key={n}><path className="guia" d={'M39 ' + y(n) + 'H' + (ancho - 10)}/><text x="33" y={y(n) + 4} textAnchor="end">{formato.format(n)}</text></g>)}
     {anuario.map((d, i) => <g key={d.anio} className={lineas ? undefined : 'barra-consultable'}
       tabIndex={lineas ? undefined : 0} aria-label={lineas ? undefined : d.anio + ': ' + d.titulos + ' títulos'}>
@@ -213,7 +213,7 @@ function Reparto({ grupos, medida }: { grupos: Grupo[]; medida: keyof Totales })
     ...c,
     inicio: categorias.slice(0, i).reduce((total, anterior) => total + anterior.porcentaje, 0),
   }))
-  return <div className="reparto">
+  return <div className="reparto flex items-center justify-evenly gap-4">
     <svg viewBox="0 0 120 120" role="img" aria-label={descripcion}>
       <circle className="pista" cx="60" cy="60" r="45" fill="none" strokeWidth="16"/>
       {sectores.map(c => <path key={c.nombre} className="sector" stroke={c.color}
@@ -245,12 +245,23 @@ function Vacio() {
   return <p className="mensaje-datos" role="status">No hay registros para esta selección.</p>
 }
 
-function Resultado<T>({ consulta, vista = null, mensaje, children }: {
-  consulta: Consulta<T>; vista?: string | null; mensaje?: string; children: (datos: T) => ReactNode
+function Resultado<T>({ consulta, vista = null, mensaje, filtroAplicado = null, children }: {
+  consulta: Consulta<T>; vista?: string | null; mensaje?: string; filtroAplicado?: string | null; children: (datos: T) => ReactNode
 }) {
   const { marco, contenido } = useAlturaEstable(vista === null ? null : 'estadisticas')
   const [ultimo, guardar] = useState<{ datos: T; vista: string | null; version: number; dibujar: (datos: T) => ReactNode }>()
   const datos = consulta.datos
+  const aviso = useRef({ filtro: filtroAplicado, pendiente: false })
+  useEffect(() => {
+    if (aviso.current.filtro !== filtroAplicado) {
+      aviso.current = { filtro: filtroAplicado, pendiente: filtroAplicado !== null }
+    }
+    if (!aviso.current.pendiente || (datos === undefined && !consulta.error)) return
+    aviso.current.pendiente = false
+    notificar(consulta.error
+      ? { id: 'filtros', tipo: 'error', titulo: 'Estadística sin actualizar', mensaje: 'Reintentá la consulta con los filtros seleccionados.' }
+      : { id: 'filtros', tipo: 'exito', titulo: 'Filtros aplicados', mensaje: 'La vista estadística refleja la selección actual.' })
+  }, [filtroAplicado, datos, consulta.error])
   if (datos !== undefined && (!ultimo || datos !== ultimo.datos || vista !== ultimo.vista)) {
     guardar({ datos, vista, version: (ultimo?.version ?? 0) + 1, dibujar: children })
   }
@@ -268,9 +279,9 @@ function Resultado<T>({ consulta, vista = null, mensaje, children }: {
   else cuerpo = <div className="esqueleto" role="status" aria-label="Cargando estadísticas"><i/><i/><i/></div>
 
   if (vista === null) return cuerpo
-  return <div className="resultado-filtrable">
+  return <div className="resultado-filtrable relative">
     {cargando && resultadoVisible && <span className="estado-estadisticas" role="status">Actualizando estadísticas…</span>}
-    <div ref={marco} aria-busy={cargando}><div ref={contenido} className="contenido-estadisticas">{cuerpo}</div></div>
+    <div ref={marco} aria-busy={cargando}><div ref={contenido} className="contenido-estadisticas flow-root">{cuerpo}</div></div>
   </div>
 }
 
@@ -328,13 +339,13 @@ function SeccionFiltrable<T>({ titulo, descripcion, id, ruta, campos, catalogos,
   const consulta = useConsulta<T>(base ? null : ruta + (query ? '?' + query : ''))
   return <Lamina titulo={titulo} leyenda={descripcion}>
     <div className="consulta-seccion">
-      <div className="filtros" role="group" aria-label={'Filtros de ' + titulo}>
+      <div className="filtros flex flex-wrap items-end" role="group" aria-label={'Filtros de ' + titulo}>
         {campos.map(campo => {
           const catalogo = catalogos[campo]
           const opciones = (catalogo.datos ?? []).filter(g => g.clave !== null)
           if (campo === 'carrera') opciones.sort((a,b) => a.etiqueta.localeCompare(b.etiqueta, 'es'))
           if (campo === 'anio') opciones.reverse()
-          return <div className="campo-filtro" key={campo}><label htmlFor={id + '-' + campo}>{etiquetas[campo]}</label>
+          return <div className="campo-filtro grid min-w-0 gap-1.5" key={campo}><label htmlFor={id + '-' + campo}>{etiquetas[campo]}</label>
             <Filtro id={id + '-' + campo} campo={campo} opciones={opciones} valor={filtros[campo]}
               deshabilitado={!catalogo.datos} cambiar={valor => cambiar({ ...filtros, [campo]: valor })}/>
             {catalogo.error && <button type="button" onClick={catalogo.reintentar}>Recargar opciones</button>}
@@ -342,7 +353,7 @@ function SeccionFiltrable<T>({ titulo, descripcion, id, ruta, campos, catalogos,
         })}
         <button type="button" className="limpiar-filtros" disabled={!query} onClick={() => cambiar(sinFiltros)}>Limpiar filtros</button>
       </div>
-      <Resultado consulta={base ?? consulta} vista={ruta}>{children}</Resultado>
+      <Resultado consulta={base ?? consulta} vista={ruta} filtroAplicado={ruta + '?' + query}>{children}</Resultado>
     </div>
   </Lamina>
 }
@@ -411,13 +422,13 @@ function ComparacionInteranual() {
   const signo = new Intl.NumberFormat('es-CR', { signDisplay: 'exceptZero' })
   return <Lamina titulo="Comparación interanual" leyenda={<p className="nota">Elige un intervalo dentro de un mismo año. La tabla compara las personas y los títulos de ese período con las mismas fechas del año anterior. Se incluyen ambos días.</p>}>
     <div className="consulta-seccion">
-      <div className="filtros">
-        <div className="campo-filtro campo-fecha">
+      <div className="filtros flex flex-wrap items-end">
+        <div className="campo-filtro campo-fecha grid min-w-0 gap-1.5">
           <label htmlFor="fecha-inicio">Fecha de inicio</label>
           <input id="fecha-inicio" type="date" min="0002-01-01" max={hoy} value={inicio}
             onChange={e => cambiarInicio(e.target.value)}/>
         </div>
-        <div className="campo-filtro campo-fecha">
+        <div className="campo-filtro campo-fecha grid min-w-0 gap-1.5">
         <label htmlFor="fecha-corte">Fecha final</label>
         <input id="fecha-corte" type="date" min="0002-01-01" max={hoy} value={corte}
           onChange={e => {
@@ -429,6 +440,8 @@ function ComparacionInteranual() {
           }}/>
       </div></div>
       <Resultado consulta={consulta} vista="comparacion-anual"
+        filtroAplicado={periodoValido && (!consulta.datos || consulta.datos.inicioActual && consulta.datos.inicioAnterior)
+          ? inicio + '/' + corte : null}
         mensaje={periodoValido ? undefined : 'Elige dos fechas del mismo año, con el inicio igual o anterior al final.'}>{datos =>
         !datos.inicioActual || !datos.inicioAnterior ? <p className="mensaje-datos" role="status">
           La API no devolvió las fechas iniciales de la comparación.
@@ -518,7 +531,7 @@ export default function Estadisticas() {
   const grado = useConsulta<Grupo[]>('distribucion/grado')
   const catalogos = { anio, sexo, carrera }
   return <section className="anuario" aria-labelledby="titulo-anuario">
-    <div className="anuario-interior"><div className="anuario-cabecera">
+    <div className="anuario-interior"><div className="anuario-cabecera flex items-baseline justify-between gap-3 flex-wrap">
       <h2 id="titulo-anuario">Anuario <em>de graduación</em></h2><p>Sede Regional Chorotega · Histórico de titulaciones vigentes</p>
     </div><Resultado consulta={resumen}>{total => <Resumen {...total}/>}</Resultado></div>
     <div className="laminas">

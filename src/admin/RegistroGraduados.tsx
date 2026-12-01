@@ -1,5 +1,6 @@
 import { useCallback, useRef, useState, type FormEvent } from 'react'
 import Desplegable from '../Desplegable'
+import { avisarCampoInvalido, notificar } from '../avisos'
 import Campo from './CampoAdmin'
 import { enviarAdmin, ErrorAdmin, solicitarAdmin } from './apiAdmin'
 import { normalizarCedula, useConsultaCedula } from './useConsultaCedula'
@@ -100,9 +101,9 @@ export default function RegistroGraduados({ catalogos, alExpirar }: {
         if (campo !== 'cedula') return entrada
 
         return <>
-          <div className="entrada-cedula-registro" data-buscando={estadoCedula === 'buscando'}>
+          <div className="entrada-cedula-registro relative" data-buscando={estadoCedula === 'buscando'}>
             {entrada}
-            {estadoCedula === 'buscando' && <span className="spinner-cedula" aria-hidden="true" />}
+            {estadoCedula === 'buscando' && <span className="spinner-cedula absolute size-4" aria-hidden="true" />}
           </div>
           {estadoCedula === 'buscando' && <small role="status">Consultando cédula…</small>}
           {estadoCedula === 'encontrada' && <small role="status">Revisá que el nombre y los apellidos sean correctos.</small>}
@@ -169,7 +170,9 @@ export default function RegistroGraduados({ catalogos, alExpirar }: {
     })
     if (Object.keys(ofertasFaltantes).length) {
       mostrarErrores(ofertasFaltantes)
-      informar('Seleccioná una oferta académica para cada titulación.')
+      const mensaje = 'Seleccioná una oferta académica para cada titulación.'
+      informar(mensaje)
+      notificar({ id: 'registro', tipo: 'aviso', titulo: 'Faltan datos de la titulación', mensaje })
       return
     }
     guardar(true)
@@ -185,7 +188,13 @@ export default function RegistroGraduados({ catalogos, alExpirar }: {
       : { idPersona: seleccion!.idPersona, titulaciones: eventos }
 
     try {
-      confirmar(await enviarAdmin<AltaConfirmada>('/api/graduados', cuerpo))
+      const alta = await enviarAdmin<AltaConfirmada>('/api/graduados', cuerpo)
+      confirmar(alta)
+      notificar({
+        id: 'registro', tipo: 'exito',
+        titulo: alta.personaCreada ? 'Expediente creado' : 'Titulaciones guardadas',
+        mensaje: 'Ya podés consultar las titulaciones en el expediente.',
+      })
     } catch (fallo) {
       if (fallo instanceof ErrorAdmin) {
         if (fallo.status === 401) {
@@ -205,12 +214,14 @@ export default function RegistroGraduados({ catalogos, alExpirar }: {
             datosAdicionales.current.open = true
           mostrarErrores(erroresCampos)
           informar('Revisá los campos indicados antes de guardar.')
+          notificar({ id: 'registro', tipo: 'aviso', titulo: 'Revisá el registro', mensaje: 'Corregí los campos marcados para continuar.' })
           return
         }
 
         if (problema.codigo === 'persona_existente') {
           mostrarDuplicada(problema.idPersona ?? null)
           informar('Ya existe una persona con esta cédula. Podés anexar los títulos a su expediente.')
+          notificar({ id: 'registro', tipo: 'rechazo', titulo: 'Expediente duplicado', mensaje: 'Usá el expediente existente para anexar los títulos.' })
           return
         }
 
@@ -218,11 +229,13 @@ export default function RegistroGraduados({ catalogos, alExpirar }: {
           const mensaje = 'Ya existe una titulación con la misma oferta y fecha.'
           if (problema.campo) mostrarErrores({ [problema.campo]: [mensaje] })
           informar(mensaje)
+          notificar({ id: 'registro', tipo: 'rechazo', titulo: 'Titulación duplicada', mensaje })
           return
         }
       }
 
       informar('No se pudo confirmar el registro. Revisá el expediente antes de volver a guardar.')
+      notificar({ id: 'registro', tipo: 'error', titulo: 'Registro sin confirmar', mensaje: 'Revisá el expediente antes de volver a guardar.' })
     } finally {
       guardar(false)
     }
@@ -262,8 +275,9 @@ export default function RegistroGraduados({ catalogos, alExpirar }: {
     ? [persona.nombre, persona.primerApellido].map(valor => valor.trim()).filter(Boolean).join(' ')
     : seleccion?.nombre
 
-  return <form className="formulario-registro" onSubmit={registrar} aria-busy={guardando}>
-    <div className="grupos-registro">
+  return <form className="formulario-registro grid grid-cols-[minmax(0,1fr)_minmax(230px,28%)] items-start" onSubmit={registrar}
+    onInvalidCapture={evento => avisarCampoInvalido(evento, 'registro')} aria-busy={guardando}>
+    <div className="grupos-registro grid min-w-0 gap-5.5">
       <fieldset className="grupo-registro" disabled={guardando || buscando}>
         <legend>Expediente</legend>
         <div className="modos-registro" role="group" aria-label="Tipo de expediente">
@@ -351,7 +365,7 @@ export default function RegistroGraduados({ catalogos, alExpirar }: {
           return <div className="fila-titulacion" key={titulo.id}>
             <fieldset className="sedes-titulacion">
               <legend>{titulaciones.length > 1 ? 'Sede de la titulación ' + (indice + 1) : 'Sede'}</legend>
-              <div className="opciones-sede-registro">
+              <div className="opciones-sede-registro flex flex-wrap">
                 {sedes.map(sede => <label key={sede}>
                   <input type="radio" name={'sede-titulacion-' + titulo.id} value={sede} required
                     checked={titulo.sede === sede} disabled={ofertasPorSede[sede].length === 0}

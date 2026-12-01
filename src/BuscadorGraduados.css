@@ -1,96 +1,174 @@
-.enviar-buscador:disabled { opacity: .7; cursor: wait; }
-.pagina-buscador { min-height: calc(100svh - 88px); background: #f6eedf; color: #382b23; }
+.enviar-buscador:disabled { @apply opacity-70 cursor-wait; }
+.pagina-buscador {
+  min-height: calc(100svh - 88px);
+  background: #f6eedf;
+  @apply text-tinta;
+}
 .buscador-graduados {
   width: min(1000px, calc(100% - 2 * var(--margen-portada)));
   padding-block: clamp(36px, 8vw, 100px);
-  margin-inline: auto;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
-  align-items: start;
   gap: 24px clamp(26px, 6vw, 84px);
 }
-.titulo-buscador { grid-column: 1 / -1; border-bottom: 3px double #af9260; padding-bottom: 16px; }
+.titulo-buscador {
+  border-bottom: 3px double #af9260;
+  @apply pb-4;
+}
 .titulo-buscador h1 {
-  margin: 0; color: #382b23; font: 650 clamp(38px, 6vw, 72px)/1 var(--fuente-editorial);
-  letter-spacing: -.03em; font-variant: normal;
+  @apply m-0 text-tinta;
+  font: 650 clamp(38px, 6vw, 72px)/1 var(--font-editorial);
+  letter-spacing: -.03em;
+  font-variant: normal;
 }
 .buscador-graduados p { line-height: 1.45; }
 .formulario-buscador {
-  display: grid; gap: 10px; padding: clamp(16px, 2.8vw, 28px);
-  background: #fffbf1; border: 1px solid #cdb68e; border-top: 3px solid #a77d3b;
+  padding: clamp(16px, 2.8vw, 28px);
+  background: #fffbf1;
+  border: 1px solid #cdb68e;
+  border-top: 3px solid #a77d3b;
 }
-.buscador-graduados fieldset { margin: 0 0 8px; padding: 0; border: 0; display: flex; gap: 18px; }
-.buscador-graduados legend,.buscador-graduados label { font-size: .88rem; font-weight: 600; }
+.buscador-graduados fieldset {
+  margin: 0 0 8px;
+  @apply p-0 flex gap-4.5;
+  border: 0;
+}
+.buscador-graduados legend,.buscador-graduados label {
+  font-size: .88rem;
+  @apply font-semibold;
+}
 .buscador-graduados input[type="radio"] { accent-color: #8b3342; }
 .buscador-graduados input[type="text"] {
-  padding: 9px 12px; min-height: 42px; width: 100%; font: inherit; color: inherit;
-  background: #fffbf0; border: 1px solid #aa9065; border-radius: 4px;
+  @apply py-[9px] px-3 min-h-10.5 w-full text-inherit;
+  font: inherit;
+  background: #fffbf0;
+  border: 1px solid #aa9065;
+  @apply rounded-control;
 }
-.enviar-buscador { justify-self: start; min-width: 94px; min-height: 42px; margin-top: 5px; }
+.enviar-buscador { @apply justify-self-start min-w-23.5 min-h-10.5 mt-[5px]; }
 .resultado-buscador > p { margin: 0 0 10px; }
-.resultado-buscador article { padding-block: 14px; border-top: 1px solid #beaa88; overflow-wrap: anywhere; }
-.resultado-buscador article h2 { margin: 0; font: 650 1.75rem/1.15 var(--fuente-editorial); }
-.resultado-buscador article ul { list-style: none; padding: 0; margin: 10px 0 0; }
-.resultado-buscador li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 12px; padding-block: 9px; }
+.paginas-buscador button {
+  @apply grid size-11 place-items-center rounded-control p-0;
+  border: 1px solid #aa9065;
+  background: #fffbf0;
+  color: #762836;
+}
+.paginas-buscador button[aria-disabled="false"] { @apply cursor-pointer; }
+.paginas-buscador button[aria-disabled="false"]:hover { background: #f2e2c4; }
+.paginas-buscador button[aria-disabled="true"] { @apply opacity-55; }
+.resultado-buscador article {
+  @apply py-3.5 wrap-anywhere;
+  border-top: 1px solid #beaa88;
+}
+.resultado-buscador article h2 {
+  @apply m-0;
+  font: 650 1.75rem/1.15 var(--font-editorial);
+}
+.resultado-buscador article ul {
+  @apply list-none p-0;
+  margin: 10px 0 0;
+}
+.resultado-buscador li {
+  @apply flex flex-wrap items-center justify-between py-[9px];
+  gap: 4px 12px;
+}
 .resultado-buscador li + li { border-top: 1px solid #deceb2; }
-.resultado-buscador li span { display: block; margin-top: 4px; color: #5f4b3a; font-size: .86rem; }
+.resultado-buscador li span {
+  @apply block mt-1;
+  color: #5f4b3a;
+  font-size: .86rem;
+}
 .ver-diploma {
-  color: #762836; background: transparent; border: 0; padding: 8px 4px;
-  min-height: 44px; font-family: inherit; line-height: 1.2; font-size: .88rem;
-  font-weight: 600; text-decoration: underline; text-underline-offset: 4px; cursor: pointer;
+  color: #762836;
+  @apply bg-transparent py-2 px-1 min-h-11;
+  border: 0;
+  font-family: inherit;
+  line-height: 1.2;
+  font-size: .88rem;
+  @apply font-semibold underline cursor-pointer;
+  text-underline-offset: 4px;
 }
 .panel-diploma {
-  position: fixed; inset: 0 0 0 auto; margin: 0; width: min(720px, 100%);
-  max-width: none; height: 100dvh; max-height: none; padding: 0; border: 0;
-  background: #f3ead8; color: #382b23; overflow: auto;
+  inset: 0 0 0 auto;
+  @apply m-0 p-0 text-tinta;
+  width: min(720px, 100%);
+  border: 0;
+  background: #f3ead8;
   box-shadow: -12px 0 38px #251c1a38;
 }
 .panel-diploma::backdrop { background: #20181c99; }
 .barra-diploma {
-  position: sticky; top: 0; z-index: 2; display: flex;
-  justify-content: flex-end; padding: 10px clamp(14px, 4vw, 34px);
+  padding: 10px clamp(14px, 4vw, 34px);
   background: #f3ead8;
 }
 .cerrar-diploma {
-  flex: none; width: 44px; height: 44px; padding: 0; border: 1px solid #bea77f;
-  border-radius: 4px; background: #f6ead4; color: #762836; font: 1.65rem/1 sans-serif; cursor: pointer;
+  @apply flex-none p-0;
+  border: 1px solid #bea77f;
+  @apply rounded-control cursor-pointer;
+  background: #f6ead4;
+  color: #762836;
+  font: 1.65rem/1 sans-serif;
 }
 .cerrar-diploma:hover { background: #eddbba; }
 .contenido-diploma { padding: 2px clamp(14px, 5vw, 38px) 24px; }
 .diploma-graduacion {
   --lomo: clamp(7px, 1.6vw, 13px);
-  position: relative; padding: clamp(28px, 5vw, 42px) clamp(17px, 5vw, 42px);
-  text-align: center; overflow-wrap: anywhere; background: #fffbef;
-  border: var(--lomo) solid #762837; border-top-color: #5b202e;
+  padding: clamp(28px, 5vw, 42px) clamp(17px, 5vw, 42px);
+  background: #fffbef;
+  border: var(--lomo) solid #762837;
+  border-top-color: #5b202e;
 }
 .diploma-graduacion::before {
-  content: ""; position: absolute; inset: 5px; border: 1px solid #b49a6a; pointer-events: none;
+  content: "";
+  @apply absolute inset-[5px] pointer-events-none;
+  border: 1px solid #b49a6a;
 }
 .diploma-graduacion::after {
-  content: ""; position: absolute; inset: 0; pointer-events: none;
+  content: "";
+  @apply absolute inset-0 pointer-events-none;
   --cinta: transparent 34%, #253e60 34% 39%, #fbf7eb 39% 42%, #8b2435 42% 50%,
     #fbf7eb 50% 53%, #253e60 53% 58%, transparent 58%;
   background: linear-gradient(135deg, var(--cinta)) top left,
     linear-gradient(135deg, var(--cinta)) bottom right;
-  background-repeat: no-repeat; background-size: clamp(31px, 7vw, 60px) clamp(31px, 7vw, 60px);
+  @apply bg-no-repeat;
+  background-size: clamp(31px, 7vw, 60px) clamp(31px, 7vw, 60px);
 }
-.diploma-graduacion img { width: min(108px, 100%); height: auto; }
+.diploma-graduacion img {
+  width: min(108px, 100%);
+  @apply h-auto;
+}
 .diploma-graduacion .universidad-diploma {
-  margin: 7px 0 2px; font: 650 clamp(23px, 4vw, 38px)/1.05 var(--fuente-editorial);
+  margin: 7px 0 2px; font: 650 clamp(23px, 4vw, 38px)/1.05 var(--font-editorial);
 }
 .sede-diploma { margin: 0 0 clamp(19px, 4vw, 32px); color: #69543b; font-size: .78rem; }
 .diploma-graduacion h2 {
-  margin: 0; color: #452d27; font: 650 clamp(30px, 5vw, 53px)/1.02 var(--fuente-editorial); letter-spacing: -.025em;
+  @apply m-0;
+  color: #452d27;
+  font: 650 clamp(30px, 5vw, 53px)/1.02 var(--font-editorial);
+  letter-spacing: -.025em;
 }
 .diploma-graduacion .titulo-diploma {
-  margin: 12px auto clamp(20px, 4vw, 34px); max-width: 31ch; color: #762837;
-  font: 700 clamp(20px, 3vw, 29px)/1.1 var(--fuente-editorial); font-variant: small-caps;
+  margin: 12px auto clamp(20px, 4vw, 34px);
+  @apply max-w-[31ch];
+  color: #762837;
+  font: 700 clamp(20px, 3vw, 29px)/1.1 var(--font-editorial);
+  font-variant: small-caps;
 }
-.diploma-graduacion dl { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(140px, 100%), 1fr)); gap: 12px; margin: 0; padding-top: 14px; border-top: 1px solid #b7965c; }
+.diploma-graduacion dl {
+  @apply grid gap-3 m-0 pt-3.5;
+  grid-template-columns: repeat(auto-fit, minmax(min(140px, 100%), 1fr));
+  border-top: 1px solid #b7965c;
+}
 .diploma-graduacion dt { color: #5f4b3a; font-size: .78rem; }
-.diploma-graduacion dd { margin: 4px 0 0; font-size: .9rem; font-weight: 600; }
-.nota-diploma { color: #5f4b3a; font-size: .82rem; text-align: center; }
-.cubierta-diploma { display: none; }
+.diploma-graduacion dd {
+  margin: 4px 0 0;
+  font-size: .9rem;
+  @apply font-semibold;
+}
+.nota-diploma {
+  color: #5f4b3a;
+  font-size: .82rem;
+  @apply text-center;
+}
+.cubierta-diploma { @apply hidden; }
 @media (max-width: 760px) {
   .buscador-graduados { grid-template-columns: 1fr; }
 }
@@ -99,11 +177,15 @@
   .panel-diploma[open][data-cerrando] { animation: guardar-panel-diploma 540ms ease both; }
   .panel-diploma[open][data-cerrando]::backdrop { animation: apagar-fondo-diploma 540ms ease both; }
   .panel-diploma[data-cerrando] .cubierta-diploma {
-    position: absolute; inset: calc(-1 * var(--lomo)); z-index: 1; display: grid; place-items: center;
-    background: linear-gradient(135deg, #8c3542, #66202f); color: #f1d39a;
-    border: 1px solid #8a4549; border-radius: 2px; padding: 18px;
-    font: 650 clamp(24px, 4.5vw, 45px)/1.05 var(--fuente-editorial);
-    font-variant: small-caps; transform-origin: top center;
+    @apply absolute z-1 grid place-items-center;
+    inset: calc(-1 * var(--lomo));
+    background: linear-gradient(135deg, #8c3542, #66202f);
+    color: #f1d39a;
+    border: 1px solid #8a4549;
+    @apply rounded-[2px] p-4.5;
+    font: 650 clamp(24px, 4.5vw, 45px)/1.05 var(--font-editorial);
+    font-variant: small-caps;
+    transform-origin: top center;
     animation: cerrar-cubierta-diploma 300ms ease-in-out both;
   }
   @keyframes abrir-panel-diploma { from { transform: translateX(100%); } }

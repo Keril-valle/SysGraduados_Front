@@ -40,7 +40,8 @@ for (const width of [320, 360, 1440]) {
     await page.getByRole('button', { name: 'Ingresar' }).click()
     await expect(page).toHaveURL(/\/admin$/)
     await expect(page.getByRole('heading', { name: 'Registro de graduados' })).toBeVisible()
-    await expect(page.getByRole('banner').getByRole('link', { name: 'Catálogos' })).toBeVisible()
+    await expect(page.getByRole('navigation', { name: 'Menú del panel administrativo' })
+      .getByRole('link', { name: 'Catálogos' })).toBeVisible()
     await page.screenshot({ path: info.outputPath('login-sesion-' + width + '.png'), animations: 'disabled' })
   })
 }
